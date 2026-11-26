@@ -1,0 +1,620 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>NubesSIM, next version: design concept</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;600;700&family=Noto+Sans+JP:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --pink:#E3293F; --pink-deep:#C01F33; --sun:#F5A524; --violet:#7B2D8E;
+  --sky:#F4F6FB; --surface:#FFFFFF; --ink:#18163A; --muted:#5E5B78; --line:#E3E4EE; --soft:#EEF0F8;
+  --ok:#1F9D63; --warn:#C77A0A; --bad:#D0312D;
+  --display:"Bricolage Grotesque", system-ui, sans-serif;
+  --text:"Figtree", system-ui, sans-serif;
+  --shadow:0 1px 2px rgba(24,22,58,.06), 0 12px 32px -12px rgba(24,22,58,.18);
+}
+[data-theme="dark"]{
+  --sky:#100E2A; --surface:#1A1840; --ink:#F1F0FA; --muted:#A9A6C8; --line:#2D2A5A; --soft:#221F4C;
+  --shadow:0 1px 2px rgba(0,0,0,.3), 0 16px 40px -16px rgba(0,0,0,.6);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+body{margin:0;background:var(--sky);color:var(--ink);font:16px/1.55 var(--text);transition:background .3s,color .3s}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px;border-radius:6px}
+h1,h2,h3{font-family:var(--display);line-height:1.08;margin:0;letter-spacing:-.01em}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+
+/* ---------- pitch chrome ---------- */
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--sky) 86%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:16px;height:62px}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:700;font-size:20px}
+.brand small{font:500 13px var(--text);color:var(--muted)}
+.spacer{flex:1}
+.seg{display:flex;background:var(--soft);border-radius:999px;padding:3px;gap:2px}
+.seg button{border:0;background:none;padding:6px 12px;border-radius:999px;font-size:13px;font-weight:600;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+.intro{padding:72px 0 40px;display:grid;grid-template-columns:1.25fr 1fr;gap:48px;align-items:end}
+.intro h1{font-size:clamp(40px,6vw,76px);font-weight:800}
+.intro h1 .bars{display:inline-flex;gap:6px;vertical-align:middle;margin-left:8px}
+.intro p{font-size:18px;color:var(--muted);max-width:52ch}
+.intro .by{margin-top:16px;font-size:14px;color:var(--muted)}
+.section-head{display:flex;justify-content:space-between;align-items:end;gap:24px;margin:72px 0 22px}
+.section-head h2{font-size:clamp(28px,3.4vw,40px);font-weight:700}
+.section-head p{color:var(--muted);max-width:50ch}
+.toggle-hint{font-size:14px;color:var(--muted)}
+
+/* ---------- logo ---------- */
+.logo{display:inline-flex;align-items:flex-end;gap:3px;height:22px}
+.logo i{display:block;width:6px;border-radius:3px}
+.logo i:nth-child(1){height:45%;background:var(--sun)}
+.logo i:nth-child(2){height:75%;background:var(--pink)}
+.logo i:nth-child(3){height:100%;background:var(--violet)}
+
+/* ---------- frames ---------- */
+.frame{background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
+.frame-bar{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--soft)}
+.frame-bar .dots{display:flex;gap:6px}.frame-bar .dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.frame-bar .url{flex:1;max-width:420px;margin:0 auto;background:var(--surface);border-radius:8px;padding:4px 12px;font-size:12.5px;color:var(--muted);text-align:center}
+
+/* ---------- website mock ---------- */
+.site-nav{display:flex;align-items:center;gap:22px;padding:16px 28px;border-bottom:1px solid var(--line)}
+.site-nav .wordmark{font-family:var(--display);font-weight:700;font-size:22px;display:flex;align-items:flex-end;gap:8px}
+.site-nav a{color:var(--muted);text-decoration:none;font-weight:600;font-size:14.5px}
+.site-nav a:hover{color:var(--ink)}
+.site-nav .right{margin-inline-start:auto;display:flex;gap:10px;align-items:center}
+.pill-btn{border:1px solid var(--line);background:var(--surface);padding:7px 12px;border-radius:999px;font-size:13px;font-weight:600;display:inline-flex;gap:6px;align-items:center}
+select.pill-btn{appearance:none;padding-inline-end:26px;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 13px) 50%,calc(100% - 9px) 50%;background-size:4px 4px;background-repeat:no-repeat;color:var(--ink)}
+.cta{border:0;background:var(--pink);color:#fff;padding:11px 18px;border-radius:12px;font-weight:700}
+.cta:hover{background:var(--pink-deep)}
+
+.hero{display:grid;grid-template-columns:1fr 1.05fr;gap:36px;padding:44px 28px 36px;position:relative;
+  background:
+   radial-gradient(900px 300px at 100% 0%, color-mix(in srgb,var(--sun) 22%,transparent), transparent 60%),
+   radial-gradient(700px 320px at 0% 100%, color-mix(in srgb,var(--violet) 16%,transparent), transparent 60%)}
+.hero h3{font-size:clamp(34px,4vw,54px);font-weight:800}
+.hero .sub{color:var(--muted);margin:14px 0 22px;font-size:17px;max-width:40ch}
+.search{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:6px 6px 6px 14px;box-shadow:var(--shadow);max-width:460px}
+.search input{flex:1;border:0;background:none;font:inherit;color:var(--ink);padding:8px 0;min-width:0}
+.search input:focus{outline:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:13.5px;font-weight:600}
+.chip[aria-pressed="true"]{border-color:var(--pink);color:var(--pink)}
+.trust{display:flex;gap:22px;margin-top:26px;color:var(--muted);font-size:13.5px;flex-wrap:wrap}
+.trust b{color:var(--ink);font-size:16px;display:block}
+
+/* boarding pass: the one bold element */
+.pass{position:relative;display:grid;grid-template-columns:1fr 150px;background:var(--surface);border-radius:22px;box-shadow:var(--shadow);border:1px solid var(--line);overflow:hidden}
+.pass::before,.pass::after{content:"";position:absolute;right:139px;width:22px;height:22px;border-radius:50%;background:var(--sky)}
+.pass::before{top:-11px}.pass::after{bottom:-11px}
+.pass-main{padding:22px 24px;border-inline-end:2px dashed var(--line)}
+.route{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.route .code{font-family:var(--display);font-size:44px;font-weight:800;line-height:1}
+.route .city{font-size:12.5px;color:var(--muted)}
+.route .plane{flex:1;height:2px;background:repeating-linear-gradient(90deg,var(--line) 0 6px,transparent 6px 12px);position:relative}
+.route .plane svg{position:absolute;left:50%;top:-11px;transform:translateX(-50%);color:var(--pink)}
+[dir="rtl"] .route .plane svg{transform:translateX(-50%) scaleX(-1)}
+.field-label{font-size:12.5px;color:var(--muted);font-weight:600;margin:12px 0 6px}
+.opts{display:flex;gap:6px;flex-wrap:wrap}
+.opt{border:1.5px solid var(--line);background:var(--surface);border-radius:10px;padding:7px 12px;font-weight:700;font-size:14px;min-width:54px}
+.opt[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:var(--surface)}
+.nets{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
+.nets span{border:1px solid var(--line);border-radius:6px;padding:3px 8px}
+.pass-stub{padding:22px 16px;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(180deg,color-mix(in srgb,var(--pink) 9%,var(--surface)),var(--surface))}
+.price{font-family:var(--display);font-size:38px;font-weight:800;line-height:1}
+.was{color:var(--muted);text-decoration:line-through;font-size:14px}
+.save{display:inline-block;background:var(--sun);color:#271a00;font-weight:700;font-size:12px;border-radius:6px;padding:2px 7px;margin-top:6px}
+.barcode{height:34px;background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 4px,var(--ink) 4px 5px,transparent 5px 8px,var(--ink) 8px 11px,transparent 11px 12px);opacity:.75;border-radius:2px;margin:12px 0}
+.pass-stub .cta{width:100%}
+
+.strip{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line)}
+.strip > div{padding:18px 22px;border-inline-end:1px solid var(--line)}
+.strip > div:last-child{border:0}
+.strip h4{margin:0 0 4px;font-size:15px}
+.strip p{font-size:13.5px;color:var(--muted)}
+.compat{display:flex;gap:8px;margin-top:8px}
+.compat select{flex:1}
+.compat-out{font-size:13px;margin-top:8px;font-weight:600;color:var(--ok)}
+
+.phone-row{display:grid;grid-template-columns:1fr 300px;gap:28px;margin-top:28px;align-items:start}
+.notes{display:grid;grid-template-columns:1fr 1fr;gap:14px 28px}
+.note h4{margin:0 0 4px;font:700 16px var(--text)}
+.note p{color:var(--muted);font-size:14.5px}
+.phone{border:10px solid #0e0c26;border-radius:38px;background:var(--surface);overflow:hidden;box-shadow:var(--shadow);height:560px;display:flex;flex-direction:column}
+.phone .p-top{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line)}
+.phone .p-body{padding:16px;flex:1;overflow:hidden}
+.phone .p-body h5{font:800 24px var(--display);margin:0 0 4px}
+.phone .mini-plan{display:flex;justify-content:space-between;align-items:center;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:10px}
+.phone .mini-plan b{font-family:var(--display);font-size:18px}
+.phone .mini-plan.sel{border-color:var(--pink);box-shadow:0 0 0 3px color-mix(in srgb,var(--pink) 18%,transparent)}
+.phone .sticky{border-top:1px solid var(--line);padding:12px 16px;display:flex;justify-content:space-between;align-items:center;background:var(--surface)}
+.phone .usage{margin-top:16px;background:var(--soft);border-radius:14px;padding:12px 14px;font-size:13px}
+.meter{height:8px;border-radius:99px;background:var(--line);margin:8px 0 4px;overflow:hidden}
+.meter i{display:block;height:100%;width:62%;background:linear-gradient(90deg,var(--sun),var(--pink))}
+
+/* ---------- admin mock ---------- */
+.admin{display:grid;grid-template-columns:232px 1fr;min-height:720px}
+.a-side{border-inline-end:1px solid var(--line);padding:18px 12px;background:var(--surface)}
+.a-side .wordmark{display:flex;align-items:flex-end;gap:8px;font:700 18px var(--display);padding:4px 10px 18px}
+.a-group{font-size:12px;color:var(--muted);font-weight:600;padding:14px 10px 6px}
+.a-link{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;font-size:14.5px;font-weight:500;color:var(--muted);border:0;background:none;width:100%;text-align:start}
+.a-link svg{width:18px;height:18px;flex:none}
+.a-link:hover{background:var(--soft);color:var(--ink)}
+.a-link[aria-current="page"]{background:var(--soft);color:var(--ink);font-weight:700}
+.a-link .count{margin-inline-start:auto;font-size:12px;background:var(--pink);color:#fff;border-radius:99px;padding:0 7px;font-weight:700}
+.a-main{background:var(--sky);padding:20px 26px;min-width:0}
+.a-top{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+.a-search{flex:1;max-width:440px;display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 12px;color:var(--muted);font-size:14px;text-align:start}
+.kbd{margin-inline-start:auto;font-size:11.5px;border:1px solid var(--line);border-radius:5px;padding:1px 6px}
+.avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--sun),var(--pink));display:grid;place-items:center;color:#fff;font-weight:700;font-size:13px}
+.a-title{display:flex;justify-content:space-between;align-items:end;margin-bottom:16px;gap:12px;flex-wrap:wrap}
+.a-title h3{font-size:28px}
+.a-title p{color:var(--muted);font-size:14px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.kpi .l{font-size:13px;color:var(--muted);font-weight:600}
+.kpi .v{font:800 28px var(--display);margin-top:4px}
+.kpi .d{font-size:12.5px;font-weight:700}
+.up{color:var(--ok)}.down{color:var(--bad)}
+.kpi svg{display:block;width:100%;height:30px;margin-top:6px}
+.grid2{display:grid;grid-template-columns:1.6fr 1fr;gap:12px;margin-top:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px}
+.card h4{margin:0 0 2px;font-size:15.5px}
+.card .hint{font-size:13px;color:var(--muted)}
+.alert{display:flex;gap:10px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--warn) 12%,var(--surface));font-size:13.5px;margin-top:10px}
+.alert.ok{background:color-mix(in srgb,var(--ok) 11%,var(--surface))}
+.alert b{display:block}
+.health{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.health .alert{margin:0}
+.stack{margin-top:12px}
+table.t{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:10px}
+.t th{text-align:start;color:var(--muted);font-weight:600;font-size:12.5px;padding:8px 8px;border-bottom:1px solid var(--line)}
+.t td{padding:10px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.t tr:last-child td{border:0}
+.flag{font-size:16px;margin-inline-end:6px}
+.st{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:12.5px;padding:2px 9px;border-radius:99px}
+.st::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.st.ok{color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent)}
+.st.wait{color:var(--warn);background:color-mix(in srgb,var(--warn) 13%,transparent)}
+.st.bad{color:var(--bad);background:color-mix(in srgb,var(--bad) 11%,transparent)}
+.row-act{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:3px 10px;font-size:12.5px;font-weight:600}
+.posts{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.post{display:flex;gap:10px;align-items:center}
+.post .thumb{width:44px;height:44px;border-radius:10px;flex:none}
+.post .ttl{font-size:13.5px;font-weight:600;line-height:1.3}
+.post .meta{font-size:12px;color:var(--muted)}
+.score{margin-inline-start:auto;font:800 14px var(--display);border-radius:8px;padding:3px 8px;background:color-mix(in srgb,var(--ok) 13%,transparent);color:var(--ok)}
+.score.mid{background:color-mix(in srgb,var(--warn) 14%,transparent);color:var(--warn)}
+
+/* command palette */
+.cmdk{position:fixed;inset:0;background:rgba(10,8,30,.45);display:none;align-items:flex-start;justify-content:center;padding-top:14vh;z-index:50}
+.cmdk.open{display:flex}
+.cmdk-box{width:min(560px,92vw);background:var(--surface);border-radius:16px;box-shadow:var(--shadow);border:1px solid var(--line);overflow:hidden}
+.cmdk-box input{width:100%;border:0;border-bottom:1px solid var(--line);padding:16px 18px;font:inherit;font-size:16px;background:none;color:var(--ink)}
+.cmdk-box input:focus{outline:none}
+.cmdk-box ul{list-style:none;margin:0;padding:8px}
+.cmdk-box li{padding:9px 12px;border-radius:9px;font-size:14.5px;display:flex;justify-content:space-between}
+.cmdk-box li:first-child{background:var(--soft)}
+.cmdk-box li span{color:var(--muted);font-size:13px}
+
+/* ---------- features + plan ---------- */
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+.col h3{font-size:22px;padding-bottom:10px;border-bottom:3px solid var(--ink);margin-bottom:6px}
+.col:nth-child(1) h3{border-color:var(--sun)}
+.col:nth-child(2) h3{border-color:var(--pink)}
+.col:nth-child(3) h3{border-color:var(--violet)}
+.col ul{list-style:none;margin:0;padding:0}
+.col li{padding:11px 0;border-bottom:1px solid var(--line)}
+.col li b{display:block;font-size:15.5px}
+.col li span{color:var(--muted);font-size:14px}
+.phases{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--surface)}
+.phase{padding:24px;border-inline-end:1px solid var(--line);position:relative}
+.phase:last-child{border:0}
+.phase .n{font:800 46px var(--display);color:var(--line);line-height:1}
+.phase h3{font-size:21px;margin:6px 0 8px}
+.phase p{color:var(--muted);font-size:14.5px}
+.phase ul{margin:12px 0 0;padding-inline-start:18px;font-size:14px}
+.phase li{margin:4px 0}
+.phase .when{display:inline-block;margin-top:14px;font-size:13px;font-weight:700;color:var(--pink)}
+.sign{margin:72px 0 56px;display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap;padding:26px 28px;border-radius:18px;background:var(--ink);color:var(--sky)}
+.sign h3{font-size:26px}
+.sign p{opacity:.8;font-size:14.5px}
+.sign a{color:var(--sky);font-weight:700}
+.me{display:flex;align-items:center;gap:16px}
+.me-av{width:60px;height:60px;border-radius:50%;padding:3px;flex:none;background:conic-gradient(var(--sun) 0 33%,var(--pink) 0 66%,var(--violet) 0)}
+.me-av span{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:var(--ink);border:2px solid var(--sky);font:800 20px var(--display);color:var(--sky)}
+.sample{font-size:12.5px;color:var(--muted);margin-top:10px}
+
+@media (max-width:1000px){
+  .health{grid-template-columns:1fr}
+  .intro,.hero,.phone-row,.grid2{grid-template-columns:1fr}
+  .admin{grid-template-columns:1fr}.a-side{display:none}
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .cols,.phases{grid-template-columns:1fr}
+  .phase{border-inline-end:0;border-bottom:1px solid var(--line)}
+  .strip{grid-template-columns:1fr 1fr}
+  .site-nav a{display:none}
+  .notes{grid-template-columns:1fr}
+}
+@media (max-width:560px){
+  body{overflow-x:hidden}
+  .section-head{flex-direction:column;align-items:flex-start;gap:8px}
+  .wrap{padding:0 14px}
+  .toggle-hint,.brand small,#site-theme,.site-nav .cta{display:none}
+  .site-nav{padding:12px 14px;gap:10px}
+  .hero{padding:28px 16px}
+  .strip{grid-template-columns:1fr}
+  .strip > div{border-inline-end:0;border-bottom:1px solid var(--line)}
+  .kpis{grid-template-columns:1fr 1fr}
+  .a-main{padding:16px 12px}
+  .card{overflow-x:auto}
+  .phone{height:auto}
+.pass{grid-template-columns:1fr}.pass::before,.pass::after{display:none}.pass-main{border:0;border-bottom:2px dashed var(--line)}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span> NubesSIM <small>design concept</small></div>
+    <div class="spacer"></div>
+    <span class="toggle-hint">Try it:</span>
+    <div class="seg" role="group" aria-label="Colour mode">
+      <button data-theme-set="light" aria-pressed="true">Light</button>
+      <button data-theme-set="dark" aria-pressed="false">Dark</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="intro">
+    <div>
+      <h1>NubesSIM, the next version</h1>
+    </div>
+    <div>
+      <p>The site is now fast and Google can read it properly. This concept shows the next step: a website that feels as modern as the apps travellers already use, and an admin panel your team will enjoy working in. The colours come straight from the Nubes logo.</p>
+      <p class="by">Concept by Samiya H. Everything on this page is clickable. Sample data only.</p>
+    </div>
+  </section>
+
+  <!-- ================= WEBSITE ================= -->
+  <div class="section-head">
+    <h2>The website</h2>
+    <p>Dark mode, five languages (including right-to-left Arabic), local currency, and a plan picker shaped like a boarding pass.</p>
+  </div>
+
+  <div class="frame" id="site">
+    <div class="frame-bar"><span class="dots"><i></i><i></i><i></i></span><span class="url">nubessim.com/japan-esim</span></div>
+    <div id="site-inner">
+      <nav class="site-nav" aria-label="Site (mock)">
+        <span class="wordmark"><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span>nubes</span>
+        <a href="#site" data-i18n="nav_dest">Destinations</a>
+        <a href="#site" data-i18n="nav_how">How it works</a>
+        <a href="#site" data-i18n="nav_help">Help</a>
+        <div class="right">
+          <select class="pill-btn" id="lang" aria-label="Language">
+            <option value="en">English</option><option value="fr">Français</option><option value="es">Español</option>
+            <option value="ja">日本語</option><option value="ar">العربية</option>
+          </select>
+          <select class="pill-btn" id="cur" aria-label="Currency">
+            <option value="USD">USD $</option><option value="CAD">CAD $</option><option value="EUR">EUR €</option><option value="GBP">GBP £</option>
+          </select>
+          <button class="pill-btn" id="site-theme" aria-label="Switch dark mode">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+          </button>
+          <button class="cta" data-i18n="signin">Sign in</button>
+        </div>
+      </nav>
+
+      <div class="hero">
+        <div>
+          <h3 data-i18n="h_title">Land in Japan already online</h3>
+          <p class="sub" data-i18n="h_sub">Install your eSIM before you fly. It switches on when you land, on Japan's fastest 5G networks.</p>
+          <div class="search" role="search">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input id="dest" aria-label="Where are you going?" data-i18n-ph="search" placeholder="Where are you going?" value="">
+            <button class="cta" data-i18n="find">Find plans</button>
+          </div>
+          <div class="chips" id="dest-chips">
+            <button class="chip" aria-pressed="true" data-code="JPN">🇯🇵 Japan</button>
+            <button class="chip" aria-pressed="false" data-code="USA">🇺🇸 USA</button>
+            <button class="chip" aria-pressed="false" data-code="THA">🇹🇭 Thailand</button>
+            <button class="chip" aria-pressed="false" data-code="EUR">🇪🇺 Europe</button>
+          </div>
+          <div class="trust">
+            <div><b>4.8 / 5</b><span data-i18n="t1">traveller rating</span></div>
+            <div><b>200+</b><span data-i18n="t2">destinations</span></div>
+            <div><b>2 min</b><span data-i18n="t3">to set up</span></div>
+          </div>
+        </div>
+
+        <div class="pass" aria-label="Plan picker">
+          <div class="pass-main">
+            <div class="route">
+              <div><div class="code">YYZ</div><div class="city" data-i18n="from">Your home</div></div>
+              <div class="plane" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z" transform="rotate(90 12 12)"/></svg></div>
+              <div style="text-align:end"><div class="code" id="to-code">JPN</div><div class="city" id="to-city">Japan</div></div>
+            </div>
+            <div class="field-label" data-i18n="data">Data</div>
+            <div class="opts" id="gb">
+              <button class="opt" data-v="1" aria-pressed="false">1 GB</button>
+              <button class="opt" data-v="3" aria-pressed="false">3 GB</button>
+              <button class="opt" data-v="5" aria-pressed="true">5 GB</button>
+              <button class="opt" data-v="10" aria-pressed="false">10 GB</button>
+              <button class="opt" data-v="0" aria-pressed="false" data-i18n="unl">Unlimited</button>
+            </div>
+            <div class="field-label" data-i18n="days">Days</div>
+            <div class="opts" id="days">
+              <button class="opt" data-v="7" aria-pressed="false">7</button>
+              <button class="opt" data-v="15" aria-pressed="true">15</button>
+              <button class="opt" data-v="30" aria-pressed="false">30</button>
+            </div>
+            <div class="nets" id="nets"><span>NTT Docomo 5G</span><span>Rakuten Mobile 5G</span><span data-i18n="hotspot">Hotspot OK</span></div>
+          </div>
+          <div class="pass-stub">
+            <div>
+              <div class="price" id="price">$9.00</div>
+              <div class="was" id="was">$12.00</div>
+              <span class="save" data-i18n="save">Save 25%</span>
+            </div>
+            <div class="barcode" aria-hidden="true"></div>
+            <button class="cta" data-i18n="buy">Buy eSIM</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="strip">
+        <div><h4 data-i18n="s1">Works on your phone?</h4>
+          <div class="compat"><select class="pill-btn" id="phone" aria-label="Phone model"><option>iPhone 15</option><option>Pixel 8</option><option>Galaxy S24</option><option>iPhone X</option></select></div>
+          <div class="compat-out" id="compat-out">✓ Supports eSIM</div></div>
+        <div><h4 data-i18n="s2">Keep your WhatsApp number</h4><p data-i18n="s2p">Your home SIM stays on for calls and texts.</p></div>
+        <div><h4 data-i18n="s3">Top up in the app</h4><p data-i18n="s3p">Running low? Add data in two taps.</p></div>
+        <div><h4 data-i18n="s4">Help in your language</h4><p data-i18n="s4p">Chat with us 24/7 from anywhere.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="phone-row">
+    <div class="notes">
+      <div class="note"><h4>Dark mode</h4><p>Follows the phone's setting automatically, with a switch in the menu. Easier on the eyes on a night flight.</p></div>
+      <div class="note"><h4>Languages and currencies</h4><p>Each language gets its own address (/fr/, /ja/), so Google shows the right version in each country. Prices in the visitor's currency.</p></div>
+      <div class="note"><h4>Phone check before buying</h4><p>Pick your phone model and see right away whether it supports eSIM, so fewer refunds and support chats.</p></div>
+      <div class="note"><h4>"How much data do I need?"</h4><p>A small calculator (maps, social media, video calls) that suggests a plan. Matches what people search for.</p></div>
+      <div class="note"><h4>My eSIMs page</h4><p>See data left, days left and top up in one tap, without opening email.</p></div>
+      <div class="note"><h4>One-tap checkout</h4><p>Apple Pay and Google Pay, with the price bar always visible on phones.</p></div>
+    </div>
+    <div class="phone" aria-label="Phone view (mock)">
+      <div class="p-top"><span class="wordmark" style="display:flex;align-items:flex-end;gap:6px;font:700 17px var(--display)"><span class="logo"><i></i><i></i><i></i></span>nubes</span><span style="font-size:13px;color:var(--muted)">My eSIMs</span></div>
+      <div class="p-body">
+        <h5>Japan · 15 days</h5>
+        <p style="color:var(--muted);font-size:13px">Active since 2 Dec, Tokyo</p>
+        <div class="usage"><div style="display:flex;justify-content:space-between"><b>3.1 GB left</b><span>of 5 GB</span></div><div class="meter"><i></i></div><span style="color:var(--muted)">9 days left</span></div>
+        <p style="font-weight:700;margin-top:16px;font-size:14px">Top up</p>
+        <div class="mini-plan"><span>1 GB</span><b>$3.00</b></div>
+        <div class="mini-plan sel"><span>3 GB</span><b>$6.75</b></div>
+        <div class="mini-plan"><span>Unlimited · 7 days</span><b>$14.50</b></div>
+      </div>
+      <div class="sticky"><b style="font:800 20px var(--display)">$6.75</b><button class="cta">Pay</button></div>
+    </div>
+  </div>
+
+  <!-- ================= ADMIN ================= -->
+  <div class="section-head">
+    <h2>The admin panel</h2>
+    <p>Today it shows three counters and long menus. The new one opens on what needs attention: today's sales, orders waiting for an eSIM, and supplier problems.</p>
+  </div>
+
+  <div class="frame">
+    <div class="frame-bar"><span class="dots"><i></i><i></i><i></i></span><span class="url">admin.nubessim.com</span></div>
+    <div class="admin">
+      <aside class="a-side" aria-label="Admin menu (mock)">
+        <div class="wordmark"><span class="logo"><i></i><i></i><i></i></span>nubes admin</div>
+        <button class="a-link" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12 12 4l9 8M5 10v10h14V10"/></svg>Overview</button>
+        <div class="a-group">Sales</div>
+        <button class="a-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/></svg>Orders<span class="count">3</span></button>
+        <button class="a-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 11a3 3 0 1 0 0-6M22 21c0-3-2-5-5-5"/></svg>Customers</button>
+        <button class="a-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12 12 20 4 12V4h8z"/><circle cx="8.5" cy="8.5" r="1.5"/></svg>Plans and prices</button>
+        <button class="a-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>Japan partner store</button>
+        <button class="a-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V5M4 19h16M8 15l4-4 3 3 5-6"/></svg>Expenses</button>
+        <div class="a-group">Content</div>
+        <button class="a-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4zM8 8h8M8 12h8M8 16h5"/></svg>Blog</button>
+        <button class="a-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17h.01"/></svg>FAQs</button>
+        <div class="a-group">Settings</div>
+        <button class="a-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/></svg>Security</button>
+        <button class="a-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"/></svg>App and API keys</button>
+      </aside>
+
+      <div class="a-main">
+        <div class="a-top">
+          <button class="a-search" id="open-cmdk"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Search orders, customers, posts…<span class="kbd">⌘K</span></button>
+          <div class="spacer"></div>
+          <button class="pill-btn" id="admin-theme">Dark mode</button>
+          <span class="avatar" aria-label="Signed in as SH">SH</span>
+        </div>
+
+        <div class="a-title">
+          <div><h3>Good morning</h3><p>Here's what needs you today.</p></div>
+          <div class="seg" role="group" aria-label="Period"><button aria-pressed="false">Today</button><button aria-pressed="true">7 days</button><button aria-pressed="false">30 days</button></div>
+        </div>
+
+        <div class="kpis">
+          <div class="kpi"><div class="l">Sales</div><div class="v">$4,820</div><div class="d up">+12% vs last week</div><svg viewBox="0 0 100 30" preserveAspectRatio="none"><polyline fill="none" stroke="var(--pink)" stroke-width="2" points="0,24 14,20 28,22 42,15 56,17 70,10 84,12 100,5"/></svg></div>
+          <div class="kpi"><div class="l">eSIMs sold</div><div class="v">412</div><div class="d up">+8%</div><svg viewBox="0 0 100 30" preserveAspectRatio="none"><polyline fill="none" stroke="var(--violet)" stroke-width="2" points="0,20 14,22 28,16 42,18 56,12 70,14 84,9 100,8"/></svg></div>
+          <div class="kpi"><div class="l">Waiting for eSIM</div><div class="v">3</div><div class="d down">Oldest: 2 h ago</div><svg viewBox="0 0 100 30" preserveAspectRatio="none"><polyline fill="none" stroke="var(--warn)" stroke-width="2" points="0,26 14,24 28,25 42,20 56,22 70,18 84,15 100,12"/></svg></div>
+          <div class="kpi"><div class="l">Promo code use</div><div class="v">18%</div><div class="d up">NUBES15 top code</div><svg viewBox="0 0 100 30" preserveAspectRatio="none"><polyline fill="none" stroke="var(--sun)" stroke-width="2" points="0,22 14,21 28,19 42,20 56,16 70,15 84,13 100,11"/></svg></div>
+        </div>
+
+        <div class="health" aria-label="Site health">
+          <div class="alert"><span aria-hidden="true">⚠️</span><div><b>Supplier not answering: 2 countries</b>Those pages show no plans. Checked 5 min ago.</div></div>
+          <div class="alert ok"><span aria-hidden="true">✓</span><div><b>Website fast on phones</b>Main content in about 1 s on most pages.</div></div>
+          <div class="alert ok"><span aria-hidden="true">✓</span><div><b>Backup done</b>Full backup tonight at 02:00, kept 30 days.</div></div>
+        </div>
+        <div class="stack">
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center"><div><h4>Latest orders</h4><span class="hint">Send the eSIM straight from here</span></div><button class="row-act">See all orders</button></div>
+            <table class="t">
+              <thead><tr><th>Order</th><th>Customer</th><th>Plan</th><th>Payment</th><th>eSIM</th><th></th></tr></thead>
+              <tbody>
+                <tr><td>#2481</td><td>a.tanaka@example.com</td><td><span class="flag">🇯🇵</span>5 GB · 15 days</td><td><span class="st ok">Paid</span></td><td><span class="st wait">To send</span></td><td><button class="row-act">Send eSIM</button></td></tr>
+                <tr><td>#2480</td><td>m.silva@example.com</td><td><span class="flag">🇺🇸</span>Unlimited · 7 days</td><td><span class="st ok">Paid</span></td><td><span class="st ok">Delivered</span></td><td><button class="row-act">View</button></td></tr>
+                <tr><td>#2479</td><td>r.khan@example.com</td><td><span class="flag">🇹🇭</span>10 GB · 30 days</td><td><span class="st ok">Paid</span></td><td><span class="st ok">Delivered</span></td><td><button class="row-act">View</button></td></tr>
+                <tr><td>#2478</td><td>l.martin@example.com</td><td><span class="flag">🇪🇺</span>3 GB · 15 days</td><td><span class="st bad">Failed</span></td><td><span class="st wait">—</span></td><td><button class="row-act">Retry</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card">
+            <h4>Sales by destination</h4><span class="hint">Last 7 days</span>
+            <svg viewBox="0 0 400 130" style="width:100%;height:150px;margin-top:8px" role="img" aria-label="Bar chart of sales by destination">
+              <g font-family="Figtree" font-size="11" fill="var(--muted)">
+                <rect x="10" y="20" width="44" height="90" rx="6" fill="var(--pink)"/><text x="32" y="124" text-anchor="middle">Japan</text>
+                <rect x="74" y="44" width="44" height="66" rx="6" fill="var(--pink)" opacity=".8"/><text x="96" y="124" text-anchor="middle">USA</text>
+                <rect x="138" y="60" width="44" height="50" rx="6" fill="var(--pink)" opacity=".65"/><text x="160" y="124" text-anchor="middle">Europe</text>
+                <rect x="202" y="72" width="44" height="38" rx="6" fill="var(--pink)" opacity=".5"/><text x="224" y="124" text-anchor="middle">Thailand</text>
+                <rect x="266" y="82" width="44" height="28" rx="6" fill="var(--pink)" opacity=".4"/><text x="288" y="124" text-anchor="middle">Canada</text>
+                <rect x="330" y="90" width="44" height="20" rx="6" fill="var(--pink)" opacity=".3"/><text x="352" y="124" text-anchor="middle">Other</text>
+              </g>
+            </svg>
+          </div>
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center"><div><h4>Blog</h4><span class="hint">Google readiness score per post</span></div><button class="row-act">New post</button></div>
+            <div class="posts">
+              <div class="post"><span class="thumb" style="background:linear-gradient(135deg,#3b82f6,#0ea5e9)"></span><div><div class="ttl">Your phone may be using mobile data without you knowing</div><div class="meta">Published 12 Aug</div></div><span class="score">96</span></div>
+              <div class="post"><span class="thumb" style="background:linear-gradient(135deg,#f59e0b,#ef4444)"></span><div><div class="ttl">Your phone bill could surprise you after a trip</div><div class="meta">Published 4 Aug</div></div><span class="score">91</span></div>
+              <div class="post"><span class="thumb" style="background:linear-gradient(135deg,#10b981,#065f46)"></span><div><div class="ttl">Public Wi-Fi vs eSIM: which is safer?</div><div class="meta">Draft · missing image text</div></div><span class="score mid">68</span></div>
+            </div>
+          </div>
+        </div>
+        <p class="sample">Sample data for the concept.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= FEATURES ================= -->
+  <div class="section-head">
+    <h2>What's included</h2>
+    <p>Pick all of it or start with one column. Every item can go live on its own.</p>
+  </div>
+  <div class="cols">
+    <div class="col"><h3>Website</h3><ul>
+      <li><b>New look, same brand</b><span>Logo colours, clearer type, consistent buttons on every page</span></li>
+      <li><b>Dark mode</b><span>Automatic, with a switch</span></li>
+      <li><b>Languages</b><span>French, Spanish, Japanese, Arabic to start; each with its own Google-friendly address</span></li>
+      <li><b>Local currency</b><span>Prices in CAD, EUR, GBP and more</span></li>
+      <li><b>Destination search</b><span>Type "Tok…" and get Japan instantly</span></li>
+      <li><b>Phone check and data calculator</b><span>Fewer wrong purchases and support chats</span></li>
+      <li><b>My eSIMs</b><span>Data left, top-up, QR code again in one place</span></li>
+      <li><b>Apple Pay and Google Pay</b><span>Faster checkout on phones</span></li>
+    </ul></div>
+    <div class="col"><h3>Admin panel</h3><ul>
+      <li><b>Overview that shows what needs you</b><span>Sales, orders waiting, supplier problems</span></li>
+      <li><b>Search everything (⌘K)</b><span>Order number, email or post title from any page</span></li>
+      <li><b>Orders you can act on</b><span>Send eSIM, refund, resend QR from the list</span></li>
+      <li><b>Better blog editor</b><span>Image upload with automatic phone sizes, live preview, Google readiness check</span></li>
+      <li><b>Sales reports</b><span>By destination, promo code and day; export to Excel</span></li>
+      <li><b>Team roles</b><span>Editors can't see payments; only you see settings</span></li>
+      <li><b>Works on your phone</b><span>Check orders from anywhere, dark mode included</span></li>
+    </ul></div>
+    <div class="col"><h3>Security</h3><ul>
+      <li><b>Two-step login for admins</b><span>Code from an authenticator app</span></li>
+      <li><b>Login protection</b><span>Lock after failed attempts; email alert on new device</span></li>
+      <li><b>Admin on its own address</b><span>admin.nubessim.com, optionally limited to your office and team</span></li>
+      <li><b>Activity log</b><span>Who changed which price or post, and when</span></li>
+      <li><b>Passwords and keys out of the code</b><span>Kept in protected server settings, changed on a schedule</span></li>
+      <li><b>Nightly backups and file monitoring</b><span>Alert if any site file changes unexpectedly</span></li>
+      <li><b>Cloudflare set up properly</b><span>Firewall, bot rules, page caching (also speeds up the site)</span></li>
+    </ul></div>
+  </div>
+
+  <!-- ================= PLAN ================= -->
+  <div class="section-head">
+    <h2>How we'd get there</h2>
+    <p>The site keeps working at every step. No big switch-over day.</p>
+  </div>
+  <div class="phases">
+    <div class="phase"><div class="n">1</div><h3>Security first</h3><p>Two-step login, login protection, activity log, backups and file monitoring on the current site.</p><span class="when">About 1 week</span></div>
+    <div class="phase"><div class="n">2</div><h3>New look on the current site</h3><p>New design, dark mode and the new admin panel, built on what's there today (PHP and the same pages), so nothing breaks.</p><span class="when">About 3–4 weeks</span></div>
+    <div class="phase"><div class="n">3</div><h3>Modern app (optional)</h3><p>Move the website to Next.js (React) for languages, My eSIMs and faster pages, page by page, with the current site as fallback.</p><span class="when">About 6–8 weeks</span></div>
+  </div>
+
+  <div class="sign">
+    <div class="me"><span class="me-av" aria-hidden="true"><span>SH</span></span><div><h3>Samiya H.</h3><p>Full-Stack Engineer - React, Vue, Python, .NET, Claude &amp; AI Automation</p></div></div>
+    <a href="https://www.upwork.com/freelancers/~0123dda34004da49e6">upwork.com/freelancers/~0123dda34004da49e6</a>
+  </div>
+</main>
+
+<div class="cmdk" id="cmdk" role="dialog" aria-modal="true" aria-label="Search">
+  <div class="cmdk-box">
+    <input id="cmdk-in" placeholder="Search orders, customers, posts…" value="tanaka">
+    <ul>
+      <li>Order #2481 · a.tanaka@example.com <span>Orders</span></li>
+      <li>Customer: A. Tanaka (3 orders) <span>Customers</span></li>
+      <li>Send eSIM for #2481 <span>Action</span></li>
+    </ul>
+  </div>
+</div>
+
+<script>
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+// theme
+function setTheme(t){document.documentElement.dataset.theme=t;$$('[data-theme-set]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.themeSet===t));$('#admin-theme').textContent=t==='dark'?'Light mode':'Dark mode'}
+$$('[data-theme-set]').forEach(b=>b.onclick=()=>setTheme(b.dataset.themeSet));
+$('#site-theme').onclick=$('#admin-theme').onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+if(matchMedia('(prefers-color-scheme: dark)').matches)setTheme('dark');
+
+// i18n (website mock only)
+const T={
+ en:{nav_dest:"Destinations",nav_how:"How it works",nav_help:"Help",signin:"Sign in",h_title:"Land in Japan already online",h_sub:"Install your eSIM before you fly. It switches on when you land, on Japan's fastest 5G networks.",search:"Where are you going?",find:"Find plans",t1:"traveller rating",t2:"destinations",t3:"to set up",from:"Your home",data:"Data",days:"Days",unl:"Unlimited",hotspot:"Hotspot OK",save:"Save 25%",buy:"Buy eSIM",s1:"Works on your phone?",s2:"Keep your WhatsApp number",s2p:"Your home SIM stays on for calls and texts.",s3:"Top up in the app",s3p:"Running low? Add data in two taps.",s4:"Help in your language",s4p:"Chat with us 24/7 from anywhere.",ok:"✓ Supports eSIM",no:"✗ This model has no eSIM"},
+ fr:{nav_dest:"Destinations",nav_how:"Comment ça marche",nav_help:"Aide",signin:"Connexion",h_title:"Atterrissez au Japon déjà connecté",h_sub:"Installez votre eSIM avant le départ. Elle s'active à l'arrivée, sur les réseaux 5G les plus rapides du Japon.",search:"Où partez-vous ?",find:"Voir les forfaits",t1:"note des voyageurs",t2:"destinations",t3:"d'installation",from:"Chez vous",data:"Données",days:"Jours",unl:"Illimité",hotspot:"Partage de connexion",save:"-25 %",buy:"Acheter l'eSIM",s1:"Compatible avec votre téléphone ?",s2:"Gardez votre numéro WhatsApp",s2p:"Votre SIM habituelle reste active pour les appels.",s3:"Rechargez dans l'appli",s3p:"Plus assez de données ? Deux touches suffisent.",s4:"Aide dans votre langue",s4p:"Discutez avec nous 24 h/24.",ok:"✓ Compatible eSIM",no:"✗ Pas d'eSIM sur ce modèle"},
+ es:{nav_dest:"Destinos",nav_how:"Cómo funciona",nav_help:"Ayuda",signin:"Entrar",h_title:"Aterriza en Japón ya conectado",h_sub:"Instala tu eSIM antes de volar. Se activa al aterrizar, en las redes 5G más rápidas de Japón.",search:"¿A dónde viajas?",find:"Ver planes",t1:"valoración",t2:"destinos",t3:"para activarla",from:"Tu casa",data:"Datos",days:"Días",unl:"Ilimitado",hotspot:"Compartir datos",save:"Ahorra 25 %",buy:"Comprar eSIM",s1:"¿Funciona en tu móvil?",s2:"Conserva tu número de WhatsApp",s2p:"Tu SIM de casa sigue activa para llamadas.",s3:"Recarga en la app",s3p:"¿Te quedan pocos datos? Dos toques.",s4:"Ayuda en tu idioma",s4p:"Chatea con nosotros 24/7.",ok:"✓ Compatible con eSIM",no:"✗ Este modelo no tiene eSIM"},
+ ja:{nav_dest:"渡航先",nav_how:"使い方",nav_help:"ヘルプ",signin:"ログイン",h_title:"日本に着いたら、すぐつながる",h_sub:"出発前にeSIMをインストール。到着と同時に日本最速の5Gにつながります。",search:"どこへ行きますか？",find:"プランを探す",t1:"利用者評価",t2:"の国と地域",t3:"で設定完了",from:"出発地",data:"データ",days:"日数",unl:"無制限",hotspot:"テザリング可",save:"25%オフ",buy:"eSIMを購入",s1:"お使いの端末で使えますか？",s2:"WhatsAppの番号はそのまま",s2p:"普段のSIMで通話とSMSも使えます。",s3:"アプリでチャージ",s3p:"データが足りなくなったら2タップで追加。",s4:"日本語でサポート",s4p:"24時間チャットで対応します。",ok:"✓ eSIM対応",no:"✗ この機種はeSIM非対応"},
+ ar:{nav_dest:"الوجهات",nav_how:"كيف يعمل",nav_help:"المساعدة",signin:"تسجيل الدخول",h_title:"اهبط في اليابان وأنت متصل",h_sub:"ثبّت شريحة eSIM قبل السفر. تعمل فور وصولك على أسرع شبكات 5G في اليابان.",search:"إلى أين تسافر؟",find:"اعرض الباقات",t1:"تقييم المسافرين",t2:"وجهة",t3:"للتفعيل",from:"بلدك",data:"البيانات",days:"الأيام",unl:"غير محدود",hotspot:"مشاركة الإنترنت",save:"وفّر 25%",buy:"اشترِ eSIM",s1:"هل يدعم هاتفك eSIM؟",s2:"احتفظ برقم واتساب",s2p:"تبقى شريحتك الأصلية للمكالمات والرسائل.",s3:"اشحن من التطبيق",s3p:"بياناتك قاربت على النفاد؟ أضف بنقرتين.",s4:"دعم بلغتك",s4p:"تحدث معنا على مدار الساعة.",ok:"✓ يدعم eSIM",no:"✗ هذا الطراز لا يدعم eSIM"}
+};
+let lang='en';
+function applyLang(l){lang=l;const s=$('#site-inner');
+ s.setAttribute('lang',l);s.setAttribute('dir',l==='ar'?'rtl':'ltr');
+ s.style.fontFamily=l==='ar'?'"Noto Sans Arabic",var(--text)':l==='ja'?'"Noto Sans JP",var(--text)':'';
+ $$('[data-i18n]',s).forEach(e=>e.textContent=T[l][e.dataset.i18n]);
+ $$('[data-i18n-ph]',s).forEach(e=>e.placeholder=T[l][e.dataset.i18nPh]);
+ compat();}
+$('#lang').onchange=e=>applyLang(e.target.value);
+
+// plan picker
+const DEST={JPN:{city:"Japan",nets:["NTT Docomo 5G","Rakuten Mobile 5G"],k:1},USA:{city:"United States",nets:["T-Mobile 5G","AT&T 5G"],k:1.15},THA:{city:"Thailand",nets:["AIS 5G","TrueMove H 5G"],k:.85},EUR:{city:"Europe · 31 countries",nets:["Orange 5G","Vodafone 5G"],k:1.3}};
+const RATE={USD:[1,"$"],CAD:[1.38,"CA$"],EUR:[.92,"€"],GBP:[.79,"£"]};
+const BASE={1:4,3:8,5:12,10:19,0:29};
+let st={gb:5,days:15,dest:'JPN',cur:'USD'};
+function money(v){const[r,s]=RATE[st.cur];return s+(v*r).toFixed(2)}
+function render(){const d=DEST[st.dest];const orig=BASE[st.gb]*d.k*(st.days===7?.8:st.days===30?1.35:1);
+ $('#price').textContent=money(orig*.75);$('#was').textContent=money(orig);
+ $('#to-code').textContent=st.dest;$('#to-city').textContent=d.city;
+ const n=$('#nets');n.children[0].textContent=d.nets[0];n.children[1].textContent=d.nets[1];}
+function group(id,key){$$('#'+id+' .opt').forEach(b=>b.onclick=()=>{$$('#'+id+' .opt').forEach(x=>x.setAttribute('aria-pressed',x===b));st[key]=+b.dataset.v;render()})}
+group('gb','gb');group('days','days');
+$$('#dest-chips .chip').forEach(c=>c.onclick=()=>{$$('#dest-chips .chip').forEach(x=>x.setAttribute('aria-pressed',x===c));st.dest=c.dataset.code;render()});
+$('#dest').oninput=e=>{const v=e.target.value.toLowerCase();const m={tok:'JPN',jap:'JPN',osa:'JPN',new:'USA',usa:'USA',ban:'THA',tha:'THA',par:'EUR',eur:'EUR',rom:'EUR'};
+ const k=Object.keys(m).find(p=>v.startsWith(p));if(k){st.dest=m[k];$$('#dest-chips .chip').forEach(x=>x.setAttribute('aria-pressed',x.dataset.code===st.dest));render()}};
+$('#cur').onchange=e=>{st.cur=e.target.value;render()};
+function compat(){const ok=$('#phone').value!=='iPhone X';const o=$('#compat-out');o.textContent=T[lang][ok?'ok':'no'];o.style.color=ok?'var(--ok)':'var(--bad)'}
+$('#phone').onchange=compat;
+render();compat();
+
+// command palette
+const ck=$('#cmdk');
+function openK(){ck.classList.add('open');$('#cmdk-in').focus()}
+$('#open-cmdk').onclick=openK;
+addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openK()}if(e.key==='Escape')ck.classList.remove('open')});
+ck.onclick=e=>{if(e.target===ck)ck.classList.remove('open')};
+// period segment (visual only)
+$$('.a-title .seg button').forEach(b=>b.onclick=()=>$$('.a-title .seg button').forEach(x=>x.setAttribute('aria-pressed',x===b)));
+</script>
+</body>
+</html>
