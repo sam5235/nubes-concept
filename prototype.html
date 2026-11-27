@@ -1,0 +1,868 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>NubesSIM: clickable prototype (website + admin)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;600;700&family=Noto+Sans+JP:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --pink:#E3293F; --pink-deep:#C01F33; --sun:#F5A524; --violet:#7B2D8E;
+  --sky:#F4F6FB; --surface:#FFFFFF; --ink:#18163A; --muted:#5E5B78; --line:#E3E4EE; --soft:#EEF0F8;
+  --ok:#1F9D63; --warn:#B86E00; --bad:#D0312D;
+  --display:"Bricolage Grotesque", system-ui, sans-serif;
+  --text:"Figtree", system-ui, sans-serif;
+  --shadow:0 1px 2px rgba(24,22,58,.06), 0 12px 32px -12px rgba(24,22,58,.18);
+}
+[data-theme="dark"]{
+  --sky:#100E2A; --surface:#1A1840; --ink:#F1F0FA; --muted:#A9A6C8; --line:#2D2A5A; --soft:#221F4C;
+  --ok:#3CC487; --warn:#F0A73A; --bad:#FF6B66;
+  --shadow:0 1px 2px rgba(0,0,0,.3), 0 16px 40px -16px rgba(0,0,0,.6);
+}
+*{box-sizing:border-box}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+html,body{margin:0}
+body{background:var(--sky);color:var(--ink);font:15.5px/1.55 var(--text);transition:background .25s,color .25s}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px;border-radius:6px}
+h1,h2,h3,h4{font-family:var(--display);line-height:1.1;margin:0;letter-spacing:-.01em}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit}
+.muted{color:var(--muted)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- prototype chrome ---------- */
+.pbar{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--sky) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.pbar .in{max-width:1320px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.pbrand{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:700;font-size:18px;text-decoration:none}
+.pbrand small{font:500 13px var(--text);color:var(--muted)}
+.grow{flex:1}
+.seg{display:inline-flex;background:var(--soft);border-radius:999px;padding:3px;gap:2px}
+.seg button{border:0;background:none;padding:6px 13px;border-radius:999px;font-size:13px;font-weight:600;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+.hint{font-size:13px;color:var(--muted)}
+.stage{max-width:1320px;margin:0 auto;padding:22px 20px 60px}
+.frame{background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);overflow:hidden;margin:0 auto;transition:max-width .35s ease}
+.frame.phone{max-width:400px;border:10px solid #0e0c26;border-radius:40px}
+.fbar{display:flex;align-items:center;gap:8px;padding:9px 14px;border-bottom:1px solid var(--line);background:var(--soft)}
+.fbar .dots{display:flex;gap:6px}.fbar .dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.fbar .url{flex:1;max-width:460px;margin:0 auto;background:var(--surface);border-radius:8px;padding:4px 12px;font-size:12.5px;color:var(--muted);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.frame.phone .fbar .dots{display:none}
+.screen{min-height:640px;position:relative}
+
+/* ---------- shared bits ---------- */
+.logo{display:inline-flex;align-items:flex-end;gap:3px;height:22px}
+.logo i{display:block;width:6px;border-radius:3px}
+.logo i:nth-child(1){height:45%;background:var(--sun)}
+.logo i:nth-child(2){height:75%;background:var(--pink)}
+.logo i:nth-child(3){height:100%;background:var(--violet)}
+.btn{border:1px solid var(--line);background:var(--surface);padding:9px 15px;border-radius:11px;font-weight:600;font-size:14px;display:inline-flex;align-items:center;gap:8px;justify-content:center;text-decoration:none}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--pink);border-color:var(--pink);color:#fff}
+.btn.primary:hover{background:var(--pink-deep);border-color:var(--pink-deep)}
+.btn.dark{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+.btn.danger{color:var(--bad)}
+.btn.small{padding:6px 11px;font-size:13px;border-radius:9px}
+.btn[disabled]{opacity:.6;cursor:wait}
+.input{width:100%;border:1.5px solid var(--line);background:var(--surface);border-radius:11px;padding:10px 12px;min-width:0}
+.input:focus{outline:none;border-color:var(--violet)}
+label.lbl{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:0 0 6px}
+.field{margin-bottom:14px}
+.err{color:var(--bad);font-size:13px;margin-top:6px;font-weight:600}
+.okt{color:var(--ok);font-size:13px;margin-top:6px;font-weight:600}
+select.input{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 15px) 50%,calc(100% - 10px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-inline-end:30px}
+.tag{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;border-radius:7px;padding:2px 8px;white-space:nowrap}
+.tag.ok{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}
+.tag.warn{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)}
+.tag.bad{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
+.tag.info{background:color-mix(in srgb,var(--violet) 14%,transparent);color:var(--violet)}
+[data-theme="dark"] .tag.info{color:#D9A6EA}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px}
+
+/* toasts + modal + drawer */
+#toasts{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;z-index:100;pointer-events:none}
+.toast{background:var(--ink);color:var(--surface);padding:11px 16px;border-radius:12px;box-shadow:var(--shadow);font-weight:600;font-size:14px;animation:tin .25s ease;max-width:90vw}
+@keyframes tin{from{opacity:0;transform:translateY(8px)}}
+.scrim{position:fixed;inset:0;background:rgba(16,14,42,.45);z-index:80;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal{background:var(--surface);border-radius:20px;box-shadow:var(--shadow);width:min(460px,100%);padding:22px;max-height:90vh;overflow:auto}
+.modal h3{font-size:22px;margin-bottom:6px}
+.modal .acts{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
+.drawer{position:fixed;top:0;bottom:0;right:0;width:min(440px,100%);background:var(--surface);z-index:90;box-shadow:var(--shadow);border-left:1px solid var(--line);padding:22px;overflow:auto;animation:din .25s ease}
+@keyframes din{from{transform:translateX(30px);opacity:0}}
+
+/* ============ WEBSITE ============ */
+.site{container-type:inline-size}
+.s-nav{display:flex;align-items:center;gap:20px;padding:14px 26px;border-bottom:1px solid var(--line)}
+.s-nav .wm{font-family:var(--display);font-weight:700;font-size:22px;display:flex;align-items:flex-end;gap:8px;text-decoration:none;background:none;border:0;padding:0}
+.s-nav .links{display:flex;gap:18px}
+.s-nav .links button{border:0;background:none;color:var(--muted);font-weight:600;font-size:14.5px;padding:4px 0}
+.s-nav .links button:hover,.s-nav .links button[aria-current="page"]{color:var(--ink)}
+.s-nav .right{margin-inline-start:auto;display:flex;gap:8px;align-items:center}
+.pill{border:1px solid var(--line);background:var(--surface);padding:6px 26px 6px 11px;border-radius:999px;font-size:13px;font-weight:600;appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 13px) 50%,calc(100% - 9px) 50%;background-size:4px 4px;background-repeat:no-repeat}
+.iconbtn{border:1px solid var(--line);background:var(--surface);width:34px;height:34px;border-radius:50%;display:inline-grid;place-items:center;padding:0}
+.s-body{padding:0 26px 40px}
+.hero{display:grid;grid-template-columns:1.1fr 1fr;gap:34px;padding:46px 0 30px;align-items:center}
+.hero h1{font-size:clamp(36px,5.2cqi,60px);font-weight:800}
+.hero .sub{color:var(--muted);margin:14px 0 22px;font-size:17px;max-width:42ch}
+.search{position:relative;max-width:470px}
+.search .box{display:flex;align-items:center;gap:10px;background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:6px 6px 6px 14px;box-shadow:var(--shadow)}
+.search .box:focus-within{border-color:var(--violet)}
+.search input{flex:1;border:0;background:none;padding:9px 0;min-width:0}
+.search input:focus{outline:none}
+.sugg{position:absolute;top:calc(100% + 6px);left:0;right:0;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);z-index:5;overflow:hidden}
+.sugg button{display:flex;width:100%;align-items:center;gap:10px;border:0;background:none;padding:10px 14px;text-align:start}
+.sugg button[aria-selected="true"],.sugg button:hover{background:var(--soft)}
+.sugg .pr{margin-inline-start:auto;color:var(--muted);font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:13.5px;font-weight:600}
+.chip:hover{border-color:var(--pink);color:var(--pink)}
+.trust{display:flex;gap:26px;margin-top:26px;color:var(--muted);font-size:13.5px;flex-wrap:wrap}
+.trust b{color:var(--ink);font-size:17px;display:block;font-family:var(--display)}
+.globe{aspect-ratio:1;max-width:420px;width:100%;justify-self:center;position:relative}
+.h2row{display:flex;justify-content:space-between;align-items:end;margin:34px 0 14px;gap:12px}
+.h2row h2{font-size:26px}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.tile{border:1px solid var(--line);background:var(--surface);border-radius:16px;padding:16px;text-align:start;display:flex;flex-direction:column;gap:6px;transition:border-color .15s}
+.tile:hover{border-color:var(--pink)}
+.tile .fl{font-size:30px;line-height:1}
+.tile b{font-size:16px}
+.tile .from{font-size:13px;color:var(--muted)}
+.tile .from strong{color:var(--ink);font-size:15px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;counter-reset:st}
+.steps li{list-style:none;border-top:3px solid var(--line);padding:14px 4px 0;counter-increment:st}
+.steps li::before{content:counter(st);font-family:var(--display);font-weight:800;font-size:28px;color:var(--pink);display:block;margin-bottom:4px}
+.steps h4{font:700 16px var(--text);margin-bottom:4px}
+.steps p{color:var(--muted);font-size:14px}
+.crumbs{font-size:13px;color:var(--muted);padding:18px 0 0}
+.crumbs button{border:0;background:none;padding:0;color:var(--muted);text-decoration:underline}
+.cgrid{display:grid;grid-template-columns:1fr 1.05fr;gap:34px;padding:18px 0 10px;align-items:start}
+.cgrid h1{font-size:clamp(34px,4.6cqi,52px);font-weight:800}
+.nets{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.nets span{border:1px solid var(--line);border-radius:8px;padding:4px 10px;font-size:13px;font-weight:600}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0}
+.facts div{background:var(--soft);border-radius:12px;padding:12px 14px;font-size:14px}
+.facts b{display:block}
+details.faq{border-bottom:1px solid var(--line);padding:12px 0}
+details.faq summary{cursor:pointer;font-weight:700;list-style:none;display:flex;justify-content:space-between;gap:10px}
+details.faq summary::after{content:"+";font-size:20px;line-height:1;color:var(--muted)}
+details.faq[open] summary::after{content:"–"}
+details.faq p{color:var(--muted);margin-top:8px;font-size:14.5px}
+.compat{display:flex;gap:8px;margin-top:8px}
+
+/* boarding pass: the one bold element */
+.pass{position:relative;display:grid;grid-template-columns:1fr 160px;background:var(--surface);border-radius:22px;box-shadow:var(--shadow);border:1px solid var(--line);overflow:hidden}
+.pass::before,.pass::after{content:"";position:absolute;inset-inline-end:149px;width:22px;height:22px;border-radius:50%;background:var(--surface);border:1px solid var(--line)}
+.pass::before{top:-12px}.pass::after{bottom:-12px}
+.pass-main{padding:22px 24px;border-inline-end:2px dashed var(--line)}
+.route{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.route .code{font-family:var(--display);font-size:42px;font-weight:800;line-height:1}
+.route .city{font-size:12.5px;color:var(--muted)}
+.route .plane{flex:1;height:2px;background:repeating-linear-gradient(90deg,var(--line) 0 6px,transparent 6px 12px);position:relative}
+.route .plane svg{position:absolute;left:50%;top:-11px;transform:translateX(-50%);color:var(--pink)}
+[dir="rtl"] .route .plane svg{transform:translateX(-50%) scaleX(-1)}
+.flabel{font-size:12.5px;color:var(--muted);font-weight:600;margin:12px 0 6px}
+.opts{display:flex;gap:6px;flex-wrap:wrap}
+.opt{border:1.5px solid var(--line);background:var(--surface);border-radius:10px;padding:7px 12px;font-weight:700;font-size:14px;min-width:54px}
+.opt[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:var(--surface)}
+.pass-stub{padding:22px 16px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;background:linear-gradient(180deg,color-mix(in srgb,var(--pink) 9%,var(--surface)),var(--surface))}
+.price{font-family:var(--display);font-size:36px;font-weight:800;line-height:1}
+.was{color:var(--muted);text-decoration:line-through;font-size:14px}
+.save{display:inline-block;background:var(--sun);color:#271a00;font-weight:700;font-size:12px;border-radius:6px;padding:2px 7px}
+.barcode{height:32px;background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 4px,var(--ink) 4px 5px,transparent 5px 8px,var(--ink) 8px 11px,transparent 11px 12px);opacity:.7;border-radius:2px}
+
+/* checkout */
+.co{display:grid;grid-template-columns:1.2fr 1fr;gap:30px;padding:24px 0}
+.stepper{display:flex;gap:6px;margin:22px 0 0;font-size:13px;font-weight:600;color:var(--muted);list-style:none;padding:0}
+.stepper li{display:flex;align-items:center;gap:6px}
+.stepper li+li::before{content:"";width:28px;height:2px;background:var(--line);margin-inline-end:6px}
+.stepper li[aria-current="step"]{color:var(--ink)}
+.stepper .n{width:22px;height:22px;border-radius:50%;border:2px solid currentColor;display:grid;place-items:center;font-size:12px}
+.stepper li.done .n{background:var(--ok);border-color:var(--ok);color:#fff}
+.paym{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.paym label{border:1.5px solid var(--line);border-radius:12px;padding:12px;text-align:center;font-weight:700;cursor:pointer;font-size:14px}
+.paym input{position:absolute;opacity:0}
+.paym label:has(input:checked){border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.paym label:has(input:focus-visible){outline:3px solid var(--sun)}
+.sumline{display:flex;justify-content:space-between;padding:8px 0;font-size:14.5px}
+.sumline.total{border-top:1px solid var(--line);margin-top:6px;padding-top:12px;font-weight:800;font-size:18px;font-family:var(--display)}
+.spin{width:16px;height:16px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp 0.8s linear infinite;display:inline-block}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* success / esims */
+.done{display:grid;grid-template-columns:auto 1fr;gap:30px;padding:30px 0;align-items:start}
+.qr{background:#fff;padding:12px;border-radius:16px;border:1px solid var(--line);width:200px}
+.tabs{display:flex;gap:6px;margin:14px 0}
+.ol{padding-inline-start:20px;margin:0;color:var(--muted)}
+.ol li{margin:5px 0}
+.esims{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;padding:10px 0}
+.esim{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center}
+.ring{width:96px;height:96px}
+.esim .acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.s-foot{border-top:1px solid var(--line);padding:18px 26px;font-size:13px;color:var(--muted);display:flex;gap:18px;flex-wrap:wrap}
+
+@container (max-width:760px){
+  .s-nav{padding:12px 16px;gap:12px}
+  .s-nav .links{display:none}
+  .s-body{padding:0 16px 30px}
+  .hero,.cgrid,.co,.done{grid-template-columns:1fr}
+  .globe{display:none}
+  .tiles{grid-template-columns:repeat(2,1fr)}
+  .steps{grid-template-columns:1fr}
+  .esims{grid-template-columns:1fr}
+  .pass{grid-template-columns:1fr}
+  .pass::before,.pass::after{display:none}
+  .pass-main{border-inline-end:0;border-bottom:2px dashed var(--line)}
+  .pass-stub{flex-direction:row;align-items:center;flex-wrap:wrap}
+  .pass-stub .barcode{display:none}
+  .route .code{font-size:34px}
+  .facts{grid-template-columns:1fr}
+  .s-nav .right .pill.cur{display:none}
+}
+
+/* ============ ADMIN ============ */
+.admin{display:grid;grid-template-columns:220px 1fr;min-height:700px}
+.side{border-inline-end:1px solid var(--line);padding:16px 12px;display:flex;flex-direction:column;gap:2px;background:var(--soft)}
+.side .wm{font-family:var(--display);font-weight:700;font-size:18px;display:flex;align-items:flex-end;gap:8px;padding:4px 10px 16px}
+.side .wm small{font:600 11px var(--text);color:var(--muted);margin-inline-start:2px}
+.side button{border:0;background:none;text-align:start;padding:9px 10px;border-radius:10px;font-weight:600;font-size:14px;color:var(--muted);display:flex;align-items:center;gap:10px}
+.side button svg{flex:none}
+.side button:hover{color:var(--ink);background:color-mix(in srgb,var(--surface) 60%,transparent)}
+.side button[aria-current="page"]{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+.side .badge{margin-inline-start:auto;background:var(--pink);color:#fff;font-size:11px;border-radius:999px;padding:1px 7px}
+.side .foot{margin-top:auto;font-size:12px;color:var(--muted);padding:10px}
+.amain{min-width:0;display:flex;flex-direction:column}
+.atop{display:flex;align-items:center;gap:10px;padding:12px 22px;border-bottom:1px solid var(--line)}
+.kbtn{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:7px 12px;color:var(--muted);font-size:13.5px;min-width:260px}
+.kbtn{white-space:nowrap;overflow:hidden}
+.kbtn kbd{margin-inline-start:auto;font:600 11px var(--text);border:1px solid var(--line);border-radius:5px;padding:1px 6px}
+.avatar{width:34px;height:34px;border-radius:50%;background:conic-gradient(var(--sun),var(--pink),var(--violet),var(--sun));display:grid;place-items:center;color:#fff;font-weight:800;font-size:12px;border:0}
+.apage{padding:22px;display:flex;flex-direction:column;gap:18px}
+.ahead{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.ahead h2{font-size:28px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.kpi{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--surface)}
+.kpi .l{font-size:13px;color:var(--muted);font-weight:600}
+.kpi .v{font-family:var(--display);font-size:28px;font-weight:800;margin:2px 0}
+.kpi .d{font-size:12.5px;font-weight:700}
+.up{color:var(--ok)}.down{color:var(--bad)}
+.alerts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.alert{border:1px solid var(--line);border-inline-start:4px solid var(--warn);border-radius:12px;padding:12px 14px;background:var(--surface);display:flex;flex-direction:column;gap:8px;font-size:14px}
+.alert.ok{border-inline-start-color:var(--ok)}
+.alert.bad{border-inline-start-color:var(--bad)}
+.alert b{display:block}
+.two{display:grid;grid-template-columns:1.6fr 1fr;gap:14px}
+.chart{width:100%;height:210px;display:block}
+.chart rect.b{fill:var(--violet);opacity:.85}
+.chart rect.b.today{fill:var(--pink)}
+.chart rect.b:hover{opacity:1}
+.chart text{fill:var(--muted);font-size:11px;font-family:var(--text)}
+.bars .row span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bars .row{display:grid;grid-template-columns:120px 1fr 72px;gap:10px;align-items:center;font-size:13.5px;margin:7px 0}
+.bars .track{height:8px;border-radius:4px;background:var(--soft);overflow:hidden}
+.bars .fill{height:100%;background:linear-gradient(90deg,var(--sun),var(--pink))}
+table.t{width:100%;border-collapse:collapse;font-size:14px}
+.t th{text-align:start;font-size:12.5px;color:var(--muted);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.t td{padding:10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.t tbody tr{cursor:pointer}
+.t tbody tr:hover td{background:var(--soft)}
+.t tr.new td{animation:flash 2.5s ease}
+@keyframes flash{0%,40%{background:color-mix(in srgb,var(--sun) 28%,transparent)}}
+.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.filters .input{max-width:280px}
+.tl{list-style:none;padding:0;margin:10px 0;border-inline-start:2px solid var(--line)}
+.tl li{padding:0 0 12px 16px;position:relative;font-size:14px}
+.tl li::before{content:"";position:absolute;inset-inline-start:-6px;top:5px;width:10px;height:10px;border-radius:50%;background:var(--ok)}
+.tl li.r::before{background:var(--bad)}
+.tl small{display:block;color:var(--muted)}
+.kv{display:grid;grid-template-columns:120px 1fr;gap:6px 12px;font-size:14px;margin:12px 0}
+.kv dt{color:var(--muted)}.kv dd{margin:0;font-weight:600}
+.pl{display:grid;grid-template-columns:240px 1fr;gap:14px}
+.clist{display:flex;flex-direction:column;gap:2px;max-height:520px;overflow:auto}
+.clist button{border:0;background:none;text-align:start;padding:8px 10px;border-radius:9px;display:flex;gap:8px;align-items:center;font-weight:600;font-size:14px}
+.clist button[aria-current="true"]{background:var(--soft)}
+.clist .off{margin-inline-start:auto}
+input[type=range]{width:100%;accent-color:var(--pink)}
+.switch{position:relative;width:38px;height:22px;border-radius:999px;background:var(--line);border:0;padding:0;flex:none;transition:background .15s}
+.switch::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:inset-inline-start .15s}
+.switch[aria-checked="true"]{background:var(--ok)}
+.switch[aria-checked="true"]::after{inset-inline-start:19px}
+.dirty{font-size:13px;color:var(--warn);font-weight:700}
+.ed{display:grid;grid-template-columns:1.4fr 1fr;gap:14px}
+textarea.input{min-height:160px;resize:vertical;line-height:1.5}
+.count{font-size:12px;color:var(--muted);float:inline-end;font-weight:600}
+.score{font-family:var(--display);font-size:40px;font-weight:800}
+.checks{list-style:none;padding:0;margin:10px 0 0;font-size:14px}
+.checks li{display:flex;gap:8px;padding:5px 0}
+.checks li::before{content:"✓";color:var(--ok);font-weight:800;width:14px}
+.checks li.no::before{content:"✗";color:var(--bad)}
+.serp{border:1px solid var(--line);border-radius:12px;padding:12px;font-family:Arial,sans-serif;margin-top:12px;background:var(--surface)}
+.serp .u{font-size:12px;color:var(--muted)}
+.serp .ti{color:#5B6CF0;font-size:17px;margin:2px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.serp .de{font-size:13px;color:var(--muted)}
+.sec{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.sec h3{font-size:18px;margin-bottom:4px}
+.row{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.sess{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px;gap:10px}
+.sess:last-child{border:0}
+.login{min-height:700px;display:grid;place-items:center;padding:30px;background:
+  radial-gradient(700px 300px at 100% 0%, color-mix(in srgb,var(--sun) 20%,transparent), transparent 60%),
+  radial-gradient(600px 300px at 0% 100%, color-mix(in srgb,var(--violet) 18%,transparent), transparent 60%)}
+.login .card{width:min(400px,100%);padding:26px}
+.login h2{font-size:26px;margin:14px 0 4px}
+.otp{display:flex;gap:8px;margin:14px 0}
+.otp input{width:44px;height:52px;text-align:center;font-size:22px;font-weight:700;border:1.5px solid var(--line);border-radius:11px;background:var(--surface)}
+.otp input:focus{outline:none;border-color:var(--violet)}
+.cmdk-list{list-style:none;margin:10px 0 0;padding:0;max-height:320px;overflow:auto}
+.cmdk-list li button{width:100%;text-align:start;border:0;background:none;padding:9px 10px;border-radius:9px;display:flex;justify-content:space-between;font-size:14px}
+.cmdk-list li button[aria-selected="true"]{background:var(--soft)}
+.cmdk-list small{color:var(--muted)}
+.empty{padding:30px;text-align:center;color:var(--muted)}
+
+@media (max-width:980px){
+  .admin{grid-template-columns:1fr}
+  .side{flex-direction:row;overflow:auto;border-inline-end:0;border-bottom:1px solid var(--line);padding:8px}
+  .side .wm,.side .foot{display:none}
+  .side button{white-space:nowrap}
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .alerts,.two,.pl,.ed,.sec{grid-template-columns:1fr}
+  .kbtn{min-width:0;flex:1}
+  .kbtn kbd{display:none}
+  .atop{padding:10px 12px}
+  .apage{padding:14px}
+}
+@media (max-width:640px){
+  .pbar .hint{display:none}
+  .stage{padding:12px 8px 40px}
+  .frame.phone{border-width:6px;border-radius:28px}
+}
+</style>
+</head>
+<body>
+<div class="pbar"><div class="in">
+  <a class="pbrand" href="#/site"><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span>NubesSIM <small>clickable prototype</small></a>
+  <div class="seg" role="group" aria-label="Show">
+    <button data-go="#/site" id="tab-site">Website</button>
+    <button data-go="#/admin" id="tab-admin">Admin</button>
+  </div>
+  <div class="seg" role="group" aria-label="Screen size" id="devseg">
+    <button data-dev="desk" aria-pressed="true">Desktop</button>
+    <button data-dev="phone" aria-pressed="false">Phone</button>
+  </div>
+  <span class="grow"></span>
+  <span class="hint" id="hint">Try it: buy an eSIM, then open Admin → Orders.</span>
+  <button class="btn small" id="theme-btn" aria-label="Switch to dark mode">Dark mode</button>
+  <button class="btn small" id="reset-btn" title="Start the demo again">Reset demo</button>
+</div></div>
+
+<main class="stage">
+  <div class="frame" id="frame">
+    <div class="fbar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="url" id="url">nubessim.com</span></div>
+    <div class="screen" id="screen"></div>
+  </div>
+  <p class="hint" style="text-align:center;margin-top:14px">Sample data only. Nothing here is connected to the real site, and payments are simulated.</p>
+</main>
+<div id="toasts" role="status" aria-live="polite"></div>
+<div id="overlay"></div>
+
+<script>
+"use strict";
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return(seed-1)/2147483646};
+const pick=a=>a[Math.floor(rnd()*a.length)];
+
+/* ---------- icons ---------- */
+const I={
+ home:'<path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/>',
+ orders:'<path d="M6 3h12l1 18-4-2-3 2-3-2-4 2zM9 8h6M9 12h6"/>',
+ tag:'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/>',
+ pen:'<path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/>',
+ users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.3-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.5a3.5 3.5 0 010 7M18 14.8c1.9.8 3.1 2.5 3.5 5.2"/>',
+ shield:'<path d="M12 3l8 3v6c0 4.6-3.4 8-8 9-4.6-1-8-4.4-8-9V6z"/><path d="M8.5 12l2.5 2.5L16 9.5"/>',
+ search:'<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>',
+ moon:'<path d="M20 14.5A8 8 0 119.5 4a6.5 6.5 0 0010.5 10.5z"/>',
+ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+ plane:'<path d="M2 13l8-1 5-8h2l-2 8 5 .5 2-2.5h1.5l-1 4 1 4H22l-2-2.5-5 .5 2 8h-2l-5-8-8-1z"/>'
+};
+const ico=(n,s=18)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
+
+/* ---------- data ---------- */
+const DEST=[
+ {c:'JPN',n:'Japan',f:'🇯🇵',nets:['NTT Docomo 5G','Rakuten Mobile 5G','SoftBank 4G'],k:1},
+ {c:'USA',n:'United States',f:'🇺🇸',nets:['T-Mobile 5G','AT&T 5G'],k:1.15},
+ {c:'THA',n:'Thailand',f:'🇹🇭',nets:['AIS 5G','TrueMove H 5G','DTAC 4G'],k:.85},
+ {c:'GBR',n:'United Kingdom',f:'🇬🇧',nets:['EE 5G','Vodafone 5G','Three 5G'],k:1},
+ {c:'FRA',n:'France',f:'🇫🇷',nets:['Orange 5G','SFR 5G','Bouygues 4G'],k:.95},
+ {c:'TUR',n:'Türkiye',f:'🇹🇷',nets:['Turkcell 5G','Vodafone 4G'],k:1.05},
+ {c:'MEX',n:'Mexico',f:'🇲🇽',nets:['Telcel 5G','AT&T 4G'],k:1.1},
+ {c:'KOR',n:'South Korea',f:'🇰🇷',nets:['SK Telecom 5G','KT 5G'],k:1.05},
+ {c:'ARE',n:'United Arab Emirates',f:'🇦🇪',nets:['Etisalat 5G','du 5G'],k:1.4},
+ {c:'EUR',n:'Europe, 31 countries',f:'🇪🇺',nets:['Orange 5G','Vodafone 5G','Telekom 5G'],k:1.3},
+ {c:'CAN',n:'Canada',f:'🇨🇦',nets:['Rogers 5G','Bell 5G'],k:1.35},
+ {c:'AUS',n:'Australia',f:'🇦🇺',nets:['Telstra 5G','Optus 5G'],k:1.2},
+];
+const D=c=>DEST.find(d=>d.c===c);
+const GBS=[1,3,5,10,20], DAYS={1:[7],3:[15,30],5:[30],10:[30],20:[30]}, UDAYS=[1,3,5,7,10,15];
+const BASE={1:4,3:8.5,5:12,10:19,20:29};
+const RATE={USD:[1,'$'],EUR:[.92,'€'],GBP:[.79,'£'],CAD:[1.38,'CA$'],JPY:[155,'¥']};
+function stdPrice(c,gb,days){return BASE[gb]*D(c).k*(days===15?.9:1)}
+function unlPrice(c,days){return D(c).k*(2.6+1.9*days)}
+function money(usd,cur){const[r,s]=RATE[cur||S.cur];const v=usd*r;return s+(cur==='JPY'||S.cur==='JPY'&&!cur?Math.round(v).toLocaleString():v.toFixed(2))}
+const usd=v=>'$'+v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+
+const FIRST=['Maya','Lucas','Aiko','Omar','Sofia','Daniel','Priya','Leo','Hana','Mateo','Chloe','Yusuf','Emma','Kenji','Lina','Noah','Ava','Ravi','Zoe','Ali'];
+const LAST=['Chen','Martin','Tanaka','Haddad','Rossi','Kim','Patel','Dubois','Silva','Novak','Garcia','Ahmed','Brown','Sato','Lopez'];
+function seedOrders(){
+  const o=[];let id=48210;const now=Date.now();
+  for(let i=0;i<300;i++){
+    const d=pick(DEST.slice(0,10)),unl=rnd()<.3,gb=pick([1,3,5,10,20]),days=unl?pick(UDAYS):pick(DAYS[gb]);
+    const amt=(unl?unlPrice(d.c,days):stdPrice(d.c,gb,days))*.75;
+    const r=rnd();const fn=pick(FIRST),ln=pick(LAST);
+    o.push({id:'NB-'+(id-i),t:now-Math.floor(Math.pow(rnd(),1.3)*60*864e5)-i*6e4,name:fn+' '+ln,email:(fn+'.'+ln).toLowerCase()+'@example.com',c:d.c,plan:unl?`Unlimited ${days} days`:`${gb} GB, ${days} days`,amt,status:r<.06?'Refunded':r<.08?'Failed':'Paid',iccid:'8988 2280 '+String(Math.floor(rnd()*1e8)).padStart(8,'0')+' '+String(Math.floor(rnd()*1e4)).padStart(4,'0')});
+  }
+  return o.sort((a,b)=>b.t-a.t).map(x=>x.t>now?{...x,t:now-6e4}:x);
+}
+function freshState(){
+  seed=7;
+  const st={theme:document.documentElement.dataset.theme||'light',dev:'desk',lang:'en',cur:'USD',
+   pick:{c:'JPN',unl:false,gb:5,days:30,ud:7},promo:null,email:'',pay:'card',lastOrder:null,
+   orders:seedOrders(),newOrders:0,
+   esims:[{id:'E1',c:'THA',period:30,used:3.1,total:5,daysLeft:12,status:'Active'},{id:'E2',c:'JPN',period:7,used:null,total:null,daysLeft:7,status:'Not installed'}],
+   authed:false,period:7,filter:'All',q:'',hidden:{},margin:35,priceDirty:false,pc:'JPN',
+   planOff:{},
+   posts:[
+    {id:1,title:'Japan eSIM: what to know before you fly',desc:'Which networks work in Japan, how to install your eSIM before you leave, and how much data a week in Tokyo really takes.',slug:'japan-esim-guide',kw:'japan esim',alt:'Shibuya crossing at night',body:'Japan has three big mobile networks. Your Nubes eSIM connects to NTT Docomo and Rakuten Mobile, which cover Tokyo, Osaka, Kyoto and the bullet train lines...\n\nInstall it at home on Wi-Fi, switch it on when you land, and you are online before passport control.',status:'Published'},
+    {id:2,title:'Public Wi-Fi vs eSIM: which is safer when traveling?',desc:'',slug:'public-wifi-vs-esim',kw:'public wifi',alt:'',body:'Airport and hotel Wi-Fi is convenient, but anyone on the same network can see more than you think...',status:'Published'},
+    {id:3,title:'How much data do I need for 2 weeks in Europe',desc:'A simple way to work out your data: maps, messages, photos and the odd video call.',slug:'data-for-europe',kw:'europe data',alt:'Train through the Alps',body:'Most travellers use between 0.5 and 1 GB a day...',status:'Draft'},
+   ],
+   post:1,
+   sessions:[{id:1,who:'You, Chrome on macOS',where:'Toronto, Canada',when:'Now',me:true},{id:2,who:'Chrome on Windows',where:'Toronto, Canada',when:'2 days ago'},{id:3,who:'Safari on iPhone',where:'Mississauga, Canada',when:'5 days ago'}],
+   audit:[{t:Date.now()-36e5*3,who:'You',what:'Signed in with two-step code'},{t:Date.now()-864e5,who:'System',what:'Nightly backup finished (1.2 GB)'},{t:Date.now()-864e5*1.2,who:'System',what:'Blocked 214 attack attempts at the firewall'}],
+   fileCheck:Date.now()-36e5*5
+  };
+  return st;
+}
+let S=freshState();
+
+/* ---------- i18n (website) ---------- */
+const T={
+ en:{dest:'Destinations',esims:'My eSIMs',help:'Help',h1:'Land already online',hsub:'Pick where you are going, install the eSIM before you fly, and it connects the moment you land.',ph:'Where are you going?',find:'See plans',pop:'Popular right now',from:'from',all:'All 190 destinations',how:'How it works',s1:'Choose a plan',s1p:'Pick your destination, data and days. Prices include tax.',s2:'Install before you fly',s2p:'Scan the QR code we email you. It takes about two minutes.',s3:'Switch on when you land',s3p:'Turn on the eSIM and data roaming. Your own SIM stays on for calls.',rating:'traveller rating',cov:'destinations',setup:'to set up',std:'Standard',unl:'Unlimited',data:'Data',days:'Days',nets:'Networks',buy:'Buy eSIM',save:'Save 25%',home:'Your home',hot:'Hotspot allowed',fast:'5G where available',keep:'Keep your number',keepp:'Your home SIM stays on for calls and texts.',topup:'Top up any time',topupp:'Add data in the app in two taps.',check:'Does my phone support eSIM?',ok:'Supports eSIM',no:'This model has no eSIM. Try a physical SIM at the airport.',faq:'Questions travellers ask',q1:'When should I install it?',a1:'Install at home on Wi-Fi, a day or two before you fly. The plan only starts when you land and connect.',q2:'Can I keep WhatsApp on my number?',a2:'Yes. WhatsApp stays on your number. Only the data comes from the eSIM.',q3:'What if it does not connect?',a3:'Turn on data roaming for the eSIM line. Still stuck? Chat with us; we answer around the clock.',checkout:'Checkout',details:'Your details',pay:'Payment',install:'Install',email:'Email for your eSIM',emailp:'We send the QR code here.',promo:'Promo code',apply:'Apply',method:'Pay with',card:'Card',paynow:'Pay',paying:'Paying…',summary:'Order summary',sub:'Plan',disc:'Promo',total:'Total',secure:'Payments are handled by Stripe. We never see your card number.',ready:'Your eSIM is ready',readyp:'We also sent the QR code to',iphone:'iPhone',android:'Android',i1:'Open Settings, then Cellular (Mobile Data).',i2:'Tap Add eSIM, then Use QR code.',i3:'Scan this code and name the line “Travel”.',i4:'When you land, turn on the Travel line and Data Roaming.',a_1:'Open Settings, then Network & internet.',a_2:'Tap SIMs, then Add eSIM.',a_3:'Scan this code.',a_4:'When you land, turn on the eSIM and Roaming.',goesims:'Go to My eSIMs',mailme:'Email me this code',used:'used',left:'days left',notinst:'Not installed yet',active:'Active',showqr:'Show QR code',topupb:'Top up',invalid:'This code isn’t valid. Check the spelling, or try NUBES15.',applied:'NUBES15 applied: 15% off',bademail:'Enter an email address so we can send your eSIM.',terms:'Terms',privacy:'Privacy',contact:'Contact'},
+ fr:{dest:'Destinations',esims:'Mes eSIM',help:'Aide',h1:'Atterrissez déjà connecté',hsub:'Choisissez votre destination, installez l’eSIM avant le départ, et elle se connecte dès l’atterrissage.',ph:'Où partez-vous ?',find:'Voir les forfaits',pop:'Populaires en ce moment',from:'dès',all:'Les 190 destinations',how:'Comment ça marche',s1:'Choisissez un forfait',s1p:'Destination, données et durée. Prix TTC.',s2:'Installez avant le départ',s2p:'Scannez le QR code reçu par e-mail. Environ deux minutes.',s3:'Activez à l’arrivée',s3p:'Activez l’eSIM et l’itinérance. Votre SIM reste active pour les appels.',rating:'note des voyageurs',cov:'destinations',setup:'d’installation',std:'Standard',unl:'Illimité',data:'Données',days:'Jours',nets:'Réseaux',buy:'Acheter l’eSIM',save:'-25 %',home:'Chez vous',hot:'Partage de connexion',fast:'5G si disponible',keep:'Gardez votre numéro',keepp:'Votre SIM reste active pour appels et SMS.',topup:'Rechargez à tout moment',topupp:'Ajoutez des données dans l’appli en deux touches.',check:'Mon téléphone est-il compatible ?',ok:'Compatible eSIM',no:'Ce modèle n’a pas d’eSIM. Prenez une SIM physique à l’aéroport.',faq:'Questions fréquentes',q1:'Quand l’installer ?',a1:'Chez vous, en Wi-Fi, un ou deux jours avant le vol. Le forfait démarre à l’arrivée.',q2:'Je garde WhatsApp sur mon numéro ?',a2:'Oui. Seules les données passent par l’eSIM.',q3:'Et si ça ne se connecte pas ?',a3:'Activez l’itinérance pour la ligne eSIM. Sinon, écrivez-nous, 24 h/24.',checkout:'Paiement',details:'Vos infos',pay:'Paiement',install:'Installation',email:'E-mail pour votre eSIM',emailp:'Nous y envoyons le QR code.',promo:'Code promo',apply:'Appliquer',method:'Payer avec',card:'Carte',paynow:'Payer',paying:'Paiement…',summary:'Récapitulatif',sub:'Forfait',disc:'Promo',total:'Total',secure:'Paiement géré par Stripe. Nous ne voyons jamais votre carte.',ready:'Votre eSIM est prête',readyp:'QR code aussi envoyé à',iphone:'iPhone',android:'Android',i1:'Ouvrez Réglages, puis Données cellulaires.',i2:'Touchez Ajouter une eSIM, puis QR code.',i3:'Scannez ce code et nommez la ligne « Voyage ».',i4:'À l’arrivée, activez la ligne Voyage et l’itinérance.',a_1:'Ouvrez Paramètres, puis Réseau et Internet.',a_2:'Touchez SIM, puis Ajouter une eSIM.',a_3:'Scannez ce code.',a_4:'À l’arrivée, activez l’eSIM et l’itinérance.',goesims:'Voir mes eSIM',mailme:'M’envoyer ce code',used:'utilisés',left:'jours restants',notinst:'Pas encore installée',active:'Active',showqr:'Afficher le QR code',topupb:'Recharger',invalid:'Ce code n’est pas valide. Vérifiez l’orthographe ou essayez NUBES15.',applied:'NUBES15 appliqué : -15 %',bademail:'Saisissez un e-mail pour recevoir votre eSIM.',terms:'Conditions',privacy:'Confidentialité',contact:'Contact'},
+ es:{dest:'Destinos',esims:'Mis eSIM',help:'Ayuda',h1:'Aterriza ya conectado',hsub:'Elige tu destino, instala la eSIM antes de volar y se conecta en cuanto aterrizas.',ph:'¿A dónde viajas?',find:'Ver planes',pop:'Populares ahora',from:'desde',all:'Los 190 destinos',how:'Cómo funciona',s1:'Elige un plan',s1p:'Destino, datos y días. Impuestos incluidos.',s2:'Instala antes de volar',s2p:'Escanea el código QR que te enviamos. Unos dos minutos.',s3:'Actívala al aterrizar',s3p:'Activa la eSIM y la itinerancia. Tu SIM sigue para llamadas.',rating:'valoración',cov:'destinos',setup:'para activarla',std:'Estándar',unl:'Ilimitado',data:'Datos',days:'Días',nets:'Redes',buy:'Comprar eSIM',save:'Ahorra 25 %',home:'Tu casa',hot:'Compartir datos',fast:'5G donde haya',keep:'Conserva tu número',keepp:'Tu SIM sigue activa para llamadas y SMS.',topup:'Recarga cuando quieras',topupp:'Añade datos en la app con dos toques.',check:'¿Mi móvil admite eSIM?',ok:'Compatible con eSIM',no:'Este modelo no tiene eSIM. Compra una SIM física en el aeropuerto.',faq:'Preguntas frecuentes',q1:'¿Cuándo la instalo?',a1:'En casa, con Wi-Fi, uno o dos días antes. El plan empieza al aterrizar.',q2:'¿Mantengo WhatsApp con mi número?',a2:'Sí. Solo los datos van por la eSIM.',q3:'¿Y si no conecta?',a3:'Activa la itinerancia en la línea eSIM. Si no, escríbenos 24/7.',checkout:'Pago',details:'Tus datos',pay:'Pago',install:'Instalar',email:'Email para tu eSIM',emailp:'Te enviamos aquí el QR.',promo:'Código promocional',apply:'Aplicar',method:'Pagar con',card:'Tarjeta',paynow:'Pagar',paying:'Pagando…',summary:'Resumen',sub:'Plan',disc:'Promo',total:'Total',secure:'Pagos con Stripe. Nunca vemos tu tarjeta.',ready:'Tu eSIM está lista',readyp:'También enviamos el QR a',iphone:'iPhone',android:'Android',i1:'Abre Ajustes y luego Datos móviles.',i2:'Toca Añadir eSIM y Usar código QR.',i3:'Escanea este código y llama a la línea «Viaje».',i4:'Al aterrizar, activa la línea Viaje y la itinerancia.',a_1:'Abre Ajustes y Red e Internet.',a_2:'Toca SIM y Añadir eSIM.',a_3:'Escanea este código.',a_4:'Al aterrizar, activa la eSIM y la itinerancia.',goesims:'Ir a Mis eSIM',mailme:'Enviarme este código',used:'usados',left:'días restantes',notinst:'Aún sin instalar',active:'Activa',showqr:'Ver código QR',topupb:'Recargar',invalid:'Este código no es válido. Revísalo o prueba NUBES15.',applied:'NUBES15 aplicado: 15 % menos',bademail:'Escribe un email para enviarte la eSIM.',terms:'Términos',privacy:'Privacidad',contact:'Contacto'},
+ ja:{dest:'渡航先',esims:'マイeSIM',help:'ヘルプ',h1:'着いた瞬間から、つながる',hsub:'行き先を選んで出発前にeSIMをインストール。着陸と同時につながります。',ph:'どこへ行きますか？',find:'プランを見る',pop:'人気の渡航先',from:'',all:'190の国と地域',how:'使い方',s1:'プランを選ぶ',s1p:'行き先、データ量、日数を選択。税込価格です。',s2:'出発前にインストール',s2p:'メールのQRコードを読み取るだけ。約2分です。',s3:'到着したらオン',s3p:'eSIMとデータローミングをオンに。普段のSIMで通話もできます。',rating:'利用者評価',cov:'の国と地域',setup:'で設定',std:'スタンダード',unl:'無制限',data:'データ',days:'日数',nets:'ネットワーク',buy:'eSIMを購入',save:'25%オフ',home:'出発地',hot:'テザリング可',fast:'5G対応エリアあり',keep:'電話番号はそのまま',keepp:'普段のSIMで通話とSMSが使えます。',topup:'いつでもチャージ',topupp:'アプリから2タップでデータ追加。',check:'お使いの端末はeSIM対応？',ok:'eSIM対応',no:'この機種はeSIM非対応です。空港で物理SIMをご利用ください。',faq:'よくある質問',q1:'いつインストールすればいい？',a1:'出発の1〜2日前に自宅のWi-Fiで。プランは到着して接続した時に始まります。',q2:'WhatsAppの番号は変わる？',a2:'変わりません。データ通信だけeSIMを使います。',q3:'つながらない時は？',a3:'eSIM回線のデータローミングをオンに。解決しなければ24時間チャットへ。',checkout:'お支払い',details:'お客様情報',pay:'支払い',install:'インストール',email:'eSIMの送信先メール',emailp:'QRコードをお送りします。',promo:'プロモコード',apply:'適用',method:'支払い方法',card:'カード',paynow:'支払う',paying:'処理中…',summary:'ご注文内容',sub:'プラン',disc:'割引',total:'合計',secure:'決済はStripeが処理します。カード番号は当社に届きません。',ready:'eSIMの準備ができました',readyp:'QRコードを次のアドレスにも送信しました：',iphone:'iPhone',android:'Android',i1:'設定を開き、モバイル通信をタップ。',i2:'eSIMを追加 → QRコードを使用。',i3:'このコードを読み取り、回線名を「旅行」に。',i4:'到着後、「旅行」回線とデータローミングをオン。',a_1:'設定 → ネットワークとインターネット。',a_2:'SIM → eSIMを追加。',a_3:'このコードを読み取ります。',a_4:'到着後、eSIMとローミングをオン。',goesims:'マイeSIMへ',mailme:'コードをメールで送る',used:'使用',left:'日残り',notinst:'未インストール',active:'利用中',showqr:'QRコードを表示',topupb:'チャージ',invalid:'このコードは無効です。綴りを確認するか、NUBES15をお試しください。',applied:'NUBES15を適用：15%オフ',bademail:'eSIMを送るメールアドレスを入力してください。',terms:'利用規約',privacy:'プライバシー',contact:'お問い合わせ'},
+ ar:{dest:'الوجهات',esims:'شرائحي',help:'المساعدة',h1:'اهبط وأنت متصل',hsub:'اختر وجهتك، وثبّت الشريحة قبل السفر، وتتصل فور هبوطك.',ph:'إلى أين تسافر؟',find:'اعرض الباقات',pop:'الأكثر طلبًا الآن',from:'من',all:'كل الوجهات الـ190',how:'كيف تعمل',s1:'اختر باقة',s1p:'الوجهة والبيانات والأيام. الأسعار شاملة الضريبة.',s2:'ثبّتها قبل السفر',s2p:'امسح رمز QR الذي نرسله إليك. دقيقتان تقريبًا.',s3:'فعّلها عند الوصول',s3p:'شغّل الشريحة والتجوال. تبقى شريحتك للمكالمات.',rating:'تقييم المسافرين',cov:'وجهة',setup:'للإعداد',std:'عادية',unl:'غير محدودة',data:'البيانات',days:'الأيام',nets:'الشبكات',buy:'اشترِ الشريحة',save:'وفّر 25%',home:'بلدك',hot:'مشاركة الإنترنت متاحة',fast:'5G حيث يتوفر',keep:'احتفظ برقمك',keepp:'تبقى شريحتك للمكالمات والرسائل.',topup:'اشحن في أي وقت',topupp:'أضف بيانات من التطبيق بنقرتين.',check:'هل يدعم هاتفي eSIM؟',ok:'يدعم eSIM',no:'هذا الطراز لا يدعم eSIM. اشترِ شريحة عادية من المطار.',faq:'أسئلة المسافرين',q1:'متى أثبّتها؟',a1:'في المنزل عبر Wi-Fi قبل السفر بيوم أو يومين. تبدأ الباقة عند الوصول.',q2:'هل يبقى واتساب على رقمي؟',a2:'نعم. البيانات فقط تمر عبر الشريحة.',q3:'ماذا لو لم تتصل؟',a3:'فعّل التجوال لخط الشريحة. وإن استمرت المشكلة راسلنا على مدار الساعة.',checkout:'الدفع',details:'بياناتك',pay:'الدفع',install:'التثبيت',email:'البريد لاستلام الشريحة',emailp:'نرسل رمز QR إليه.',promo:'رمز الخصم',apply:'تطبيق',method:'ادفع عبر',card:'بطاقة',paynow:'ادفع',paying:'جارٍ الدفع…',summary:'ملخص الطلب',sub:'الباقة',disc:'الخصم',total:'الإجمالي',secure:'تتم المدفوعات عبر Stripe. لا نرى رقم بطاقتك.',ready:'شريحتك جاهزة',readyp:'أرسلنا رمز QR أيضًا إلى',iphone:'آيفون',android:'أندرويد',i1:'افتح الإعدادات ثم الخلوي.',i2:'اضغط إضافة eSIM ثم استخدام رمز QR.',i3:'امسح هذا الرمز وسمِّ الخط «سفر».',i4:'عند الوصول فعّل خط «سفر» والتجوال.',a_1:'افتح الإعدادات ثم الشبكة والإنترنت.',a_2:'اضغط شرائح SIM ثم إضافة eSIM.',a_3:'امسح هذا الرمز.',a_4:'عند الوصول فعّل الشريحة والتجوال.',goesims:'اذهب إلى شرائحي',mailme:'أرسل الرمز إلى بريدي',used:'مستخدم',left:'يوم متبقٍ',notinst:'لم تُثبَّت بعد',active:'نشطة',showqr:'اعرض رمز QR',topupb:'اشحن',invalid:'هذا الرمز غير صالح. تحقق من الكتابة أو جرّب NUBES15.',applied:'تم تطبيق NUBES15: خصم 15%',bademail:'أدخل بريدًا إلكترونيًا لنرسل لك الشريحة.',terms:'الشروط',privacy:'الخصوصية',contact:'اتصل بنا'}
+};
+const t=k=>(T[S.lang]&&T[S.lang][k]!==undefined?T[S.lang][k]:T.en[k]);
+const LANGS=[['en','English'],['fr','Français'],['es','Español'],['ja','日本語'],['ar','العربية']];
+
+/* ---------- helpers ---------- */
+function toast(msg){const box=$('#toasts');while(box.children.length>=2)box.firstChild.remove();const e=document.createElement('div');e.className='toast';e.textContent=msg;$('#toasts').append(e);setTimeout(()=>e.remove(),3200)}
+function audit(what){S.audit.unshift({t:Date.now(),who:'You',what})}
+function ago(ts){const m=Math.round((Date.now()-ts)/6e4);if(m<1)return'just now';if(m<60)return m+' min ago';const h=Math.round(m/60);if(h<24)return h+' h ago';const d=Math.round(h/24);return d===1?'yesterday':d+' days ago'}
+function closeOverlay(){$('#overlay').innerHTML='';if(lastFocus&&document.body.contains(lastFocus))lastFocus.focus()}
+let lastFocus=null;
+function openModal(html,{drawer=false}={}){lastFocus=document.activeElement;
+  $('#overlay').innerHTML=drawer?`<div class="scrim" data-close style="background:rgba(16,14,42,.3)"></div><aside class="drawer" role="dialog" aria-modal="true">${html}</aside>`:`<div class="scrim" data-close><div class="modal" role="dialog" aria-modal="true">${html}</div></div>`;
+  const f=$('#overlay').querySelector('input,button:not([data-close]),select,textarea');if(f)f.focus()}
+$('#overlay').addEventListener('click',e=>{if(e.target.matches('[data-close]')||e.target.closest('[data-x]'))closeOverlay()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#overlay').innerHTML)closeOverlay()});
+
+function qrSVG(text,size=176){let h=0;for(const ch of text)h=(h*31+ch.charCodeAt(0))>>>0;let s=h||1;const r=()=>{s=(s*1103515245+12345)&0x7fffffff;return s/0x7fffffff};
+  const N=25,c=size/N;let out='';
+  const finder=(x,y)=>`<rect x="${x*c}" y="${y*c}" width="${7*c}" height="${7*c}" fill="#18163A"/><rect x="${(x+1)*c}" y="${(y+1)*c}" width="${5*c}" height="${5*c}" fill="#fff"/><rect x="${(x+2)*c}" y="${(y+2)*c}" width="${3*c}" height="${3*c}" fill="#18163A"/>`;
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){if((x<8&&y<8)||(x>N-9&&y<8)||(x<8&&y>N-9))continue;if(r()<.48)out+=`<rect x="${x*c}" y="${y*c}" width="${c+.3}" height="${c+.3}" fill="#18163A"/>`}
+  return `<svg viewBox="0 0 ${size} ${size}" width="100%" role="img" aria-label="Sample QR code">${out}${finder(0,0)}${finder(N-7,0)}${finder(0,N-7)}</svg>`}
+
+/* ============ WEBSITE ============ */
+function siteNav(active){return `<nav class="s-nav">
+  <button class="wm" data-go="#/site" aria-label="Nubes home"><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span>nubes</button>
+  <div class="links"><button data-go="#/site" ${active==='home'?'aria-current="page"':''}>${t('dest')}</button><button data-go="#/site/c/JPN">${t('how')}</button><button data-go="#/site/esims" ${active==='esims'?'aria-current="page"':''}>${t('esims')}</button></div>
+  <div class="right">
+    <select class="pill cur" id="cur" aria-label="Currency">${Object.keys(RATE).map(k=>`<option ${k===S.cur?'selected':''}>${k}</option>`).join('')}</select>
+    <select class="pill" id="lang" aria-label="Language">${LANGS.map(([k,n])=>`<option value="${k}" ${k===S.lang?'selected':''}>${n}</option>`).join('')}</select>
+    <button class="iconbtn" data-act="theme" aria-label="${S.theme==='dark'?'Light mode':'Dark mode'}">${ico(S.theme==='dark'?'sun':'moon',16)}</button>
+    <button class="btn small primary" data-go="#/site/esims">${t('esims')}</button>
+  </div></nav>`}
+function siteFoot(){return `<footer class="s-foot"><span>© 2026 Nubes</span><a href="#/site">${t('terms')}</a><a href="#/site">${t('privacy')}</a><a href="#/site">${t('contact')}</a><span class="grow"></span><span>WhatsApp · support@nubessim.com</span></footer>`}
+function fromPrice(c){return Math.min(...GBS.map(g=>stdPrice(c,g,DAYS[g][0])))*.75}
+function wrapSite(inner,active){const rtl=S.lang==='ar';const ff=S.lang==='ar'?'font-family:"Noto Sans Arabic",var(--text)':S.lang==='ja'?'font-family:"Noto Sans JP",var(--text)':'';
+  return `<div class="site" lang="${S.lang}" dir="${rtl?'rtl':'ltr'}" style="${ff}">${siteNav(active)}<div class="s-body">${inner}</div>${siteFoot()}</div>`}
+
+function vHome(){
+  const tiles=DEST.slice(0,8).map(d=>`<button class="tile" data-go="#/site/c/${d.c}"><span class="fl" aria-hidden="true">${d.f}</span><b>${d.n}</b><span class="from">${t('from')} <strong>${money(fromPrice(d.c))}</strong></span></button>`).join('');
+  return wrapSite(`<section class="hero">
+    <div><h1>${t('h1')}</h1><p class="sub">${t('hsub')}</p>
+      <div class="search"><div class="box">${ico('search')}<input id="q" type="search" autocomplete="off" placeholder="${t('ph')}" aria-label="${t('ph')}" role="combobox" aria-expanded="false" aria-controls="sugg"><button class="btn primary" data-act="find">${t('find')}</button></div><div id="sugg" class="sugg" role="listbox" hidden></div></div>
+      <div class="chips">${['JPN','USA','THA','EUR','GBR'].map(c=>`<button class="chip" data-go="#/site/c/${c}">${D(c).f} ${D(c).n.split(',')[0]}</button>`).join('')}</div>
+      <div class="trust"><span><b>4.8 / 5</b>${t('rating')}</span><span><b>190+</b>${t('cov')}</span><span><b>2 min</b>${t('setup')}</span></div>
+    </div>
+    <svg class="globe" viewBox="0 0 400 400" aria-hidden="true">
+      <defs><radialGradient id="gl" cx="35%" cy="30%"><stop offset="0" stop-color="var(--surface)"/><stop offset="1" stop-color="var(--soft)"/></radialGradient></defs>
+      <circle cx="200" cy="200" r="170" fill="url(#gl)" stroke="var(--line)" stroke-width="2"/>
+      ${[40,80,120].map(r=>`<ellipse cx="200" cy="200" rx="${r}" ry="170" fill="none" stroke="var(--line)"/>`).join('')}
+      ${[-110,-55,0,55,110].map(y=>`<ellipse cx="200" cy="${200+y}" rx="${Math.sqrt(170*170-y*y)}" ry="${18-Math.abs(y)/10}" fill="none" stroke="var(--line)"/>`).join('')}
+      <path d="M95 250 Q 200 60 310 150" fill="none" stroke="var(--pink)" stroke-width="3" stroke-dasharray="7 7"/>
+      <circle cx="95" cy="250" r="9" fill="var(--violet)"/><circle cx="310" cy="150" r="9" fill="var(--pink)"/>
+      <g transform="translate(200 104) rotate(20)" color="var(--pink)"><svg x="-14" y="-14" width="28" height="28" viewBox="0 0 24 24" fill="currentColor">${I.plane.replace('<path','<path stroke="none"')}</svg></g>
+      <g font-family="var(--display)" font-weight="800"><rect x="250" y="96" rx="10" width="120" height="40" fill="var(--surface)" stroke="var(--line)"/><text x="264" y="122" font-size="16" fill="var(--ink)">5G ✓ ${D(S.pick.c).c}</text></g>
+    </svg>
+  </section>
+  <div class="h2row"><h2>${t('pop')}</h2><span class="muted">${t('all')}</span></div>
+  <div class="tiles">${tiles}</div>
+  <div class="h2row"><h2>${t('how')}</h2></div>
+  <ol class="steps" style="padding:0;margin:0"><li><h4>${t('s1')}</h4><p>${t('s1p')}</p></li><li><h4>${t('s2')}</h4><p>${t('s2p')}</p></li><li><h4>${t('s3')}</h4><p>${t('s3p')}</p></li></ol>`,'home')}
+
+function passHTML(){const p=S.pick,d=D(p.c);
+  const opts=p.unl?`<div class="flabel">${t('days')}</div><div class="opts" role="group">${UDAYS.map(x=>`<button class="opt" data-ud="${x}" aria-pressed="${x===p.ud}">${x}</button>`).join('')}</div>`
+   :`<div class="flabel">${t('data')}</div><div class="opts" role="group">${GBS.map(g=>`<button class="opt" data-gb="${g}" aria-pressed="${g===p.gb}">${g} GB</button>`).join('')}</div>
+     <div class="flabel">${t('days')}</div><div class="opts" role="group">${DAYS[p.gb].map(x=>`<button class="opt" data-days="${x}" aria-pressed="${x===p.days}">${x}</button>`).join('')}</div>`;
+  const orig=p.unl?unlPrice(p.c,p.ud):stdPrice(p.c,p.gb,p.days);
+  return `<div class="pass" id="pass"><div class="pass-main">
+    <div class="route"><div><div class="code">YYZ</div><div class="city">${t('home')}</div></div><div class="plane"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">${I.plane.replace('<path','<path stroke="none"')}</svg></div><div style="text-align:end"><div class="code">${d.c}</div><div class="city">${d.n}</div></div></div>
+    <div class="seg" role="group" aria-label="Plan type"><button data-unl="0" aria-pressed="${!p.unl}">${t('std')}</button><button data-unl="1" aria-pressed="${p.unl}">${t('unl')}</button></div>
+    ${opts}
+    <div class="flabel">${t('nets')}</div><div class="nets" style="margin:0">${d.nets.map(n=>`<span>${n}</span>`).join('')}</div>
+  </div><div class="pass-stub"><div><div class="price">${money(orig*.75)}</div><div class="was">${money(orig)}</div><span class="save">${t('save')}</span></div><div class="barcode" aria-hidden="true"></div><button class="btn primary" data-act="buy" style="width:100%">${t('buy')}</button></div></div>`}
+
+function vCountry(c){if(!D(c))c='JPN';S.pick.c=c;const d=D(c);
+  return wrapSite(`<div class="crumbs"><button data-go="#/site">${t('dest')}</button> / ${d.n}</div>
+  <section class="cgrid"><div>
+    <h1>${d.f} ${d.n} eSIM</h1>
+    <div class="nets">${d.nets.map(n=>`<span>${n}</span>`).join('')}</div>
+    <div class="facts"><div><b>${t('hot')}</b>${t('fast')}</div><div><b>${t('keep')}</b>${t('keepp')}</div><div><b>${t('topup')}</b>${t('topupp')}</div><div><b>${t('check')}</b>
+      <div class="compat"><select class="input" id="phone" aria-label="${t('check')}"><option>iPhone 15</option><option>iPhone 12</option><option>iPhone X</option><option>Pixel 8</option><option>Galaxy S23</option><option>Galaxy A14</option></select></div><div id="compat-out" class="okt">✓ ${t('ok')}</div></div></div>
+  </div><div>${passHTML()}</div></section>
+  <h2 style="font-size:24px;margin:26px 0 6px">${t('faq')}</h2>
+  ${[1,2,3].map(i=>`<details class="faq"><summary>${t('q'+i)}</summary><p>${t('a'+i)}</p></details>`).join('')}`)}
+
+function currentPlan(){const p=S.pick;const orig=p.unl?unlPrice(p.c,p.ud):stdPrice(p.c,p.gb,p.days);
+  return {c:p.c,label:p.unl?`${t('unl')}, ${p.ud} ${t('days').toLowerCase()}`:`${p.gb} GB, ${p.days} ${t('days').toLowerCase()}`,adminLabel:p.unl?`Unlimited ${p.ud} days`:`${p.gb} GB, ${p.days} days`,sale:orig*.75,gb:p.unl?null:p.gb,days:p.unl?p.ud:p.days}}
+function vCheckout(){const pl=currentPlan(),d=D(pl.c);const disc=S.promo?pl.sale*.15:0;
+  return wrapSite(`<ol class="stepper"><li aria-current="step"><span class="n">1</span>${t('details')}</li><li><span class="n">2</span>${t('pay')}</li><li><span class="n">3</span>${t('install')}</li></ol>
+  <section class="co"><form id="coform" novalidate>
+    <h1 style="font-size:34px;margin-bottom:18px">${t('checkout')}</h1>
+    <div class="field"><label class="lbl" for="em">${t('email')}</label><input class="input" id="em" type="email" autocomplete="email" value="${esc(S.email)}" placeholder="you@example.com" aria-describedby="em-h"><div class="muted" id="em-h" style="font-size:13px;margin-top:5px">${t('emailp')}</div><div id="em-err" class="err" hidden>${t('bademail')}</div></div>
+    <div class="field"><label class="lbl" for="pc">${t('promo')}</label><div style="display:flex;gap:8px"><input class="input" id="pc" value="${S.promo?'NUBES15':''}" placeholder="NUBES15"><button type="button" class="btn" data-act="promo">${t('apply')}</button></div><div id="pc-out">${S.promo?`<div class="okt">✓ ${t('applied')}</div>`:''}</div></div>
+    <div class="field"><span class="lbl">${t('method')}</span><div class="paym">${[['card',t('card')],['apple','Apple Pay'],['paypal','PayPal']].map(([v,l])=>`<label><input type="radio" name="pm" value="${v}" ${S.pay===v?'checked':''}>${l}</label>`).join('')}</div></div>
+    <div id="cardf" ${S.pay!=='card'?'hidden':''}><div class="field"><label class="lbl" for="cn">Card number</label><input class="input" id="cn" value="4242 4242 4242 4242" inputmode="numeric"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div class="field"><label class="lbl" for="ce">Expiry</label><input class="input" id="ce" value="08 / 29"></div><div class="field"><label class="lbl" for="cc">CVC</label><input class="input" id="cc" value="123"></div></div></div>
+    <button class="btn primary" type="submit" id="paybtn" style="width:100%;padding:13px">${t('paynow')} ${money(pl.sale-disc)}</button>
+    <p class="muted" style="font-size:13px;margin-top:10px">🔒 ${t('secure')}</p>
+  </form>
+  <aside class="card" style="align-self:start"><h3 style="font-size:18px;margin-bottom:10px">${t('summary')}</h3>
+    <div style="display:flex;gap:12px;align-items:center;margin-bottom:8px"><span style="font-size:34px" aria-hidden="true">${d.f}</span><div><b>${d.n}</b><div class="muted" style="font-size:14px">${pl.label}</div></div></div>
+    <div class="sumline"><span>${t('sub')}</span><span>${money(pl.sale)}</span></div>
+    ${S.promo?`<div class="sumline"><span>${t('disc')} NUBES15</span><span class="up">−${money(disc)}</span></div>`:''}
+    <div class="sumline total"><span>${t('total')}</span><span>${money(pl.sale-disc)}</span></div>
+    <button class="btn small" style="margin-top:10px" data-go="#/site/c/${pl.c}">Change plan</button>
+  </aside></section>`)}
+
+function vDone(){const o=S.lastOrder;if(!o)return vHome();const d=D(o.c);
+  return wrapSite(`<ol class="stepper"><li class="done"><span class="n">✓</span>${t('details')}</li><li class="done"><span class="n">✓</span>${t('pay')}</li><li aria-current="step"><span class="n">3</span>${t('install')}</li></ol>
+  <section class="done"><div class="qr">${qrSVG(o.id)}</div><div>
+    <h1 style="font-size:36px">${t('ready')} ${d.f}</h1><p class="muted" style="margin-top:6px">${t('readyp')} <b>${esc(o.email)}</b>. ${o.id}</p>
+    <div class="tabs seg" role="tablist"><button role="tab" data-os="ios" aria-pressed="true">${t('iphone')}</button><button role="tab" data-os="and" aria-pressed="false">${t('android')}</button></div>
+    <ol class="ol" id="howto">${['i1','i2','i3','i4'].map(k=>`<li>${t(k)}</li>`).join('')}</ol>
+    <div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap"><button class="btn primary" data-go="#/site/esims">${t('goesims')}</button><button class="btn" data-act="mailme">${t('mailme')}</button></div>
+  </div></section>`)}
+
+function ring(e){const pct=e.total?e.used/e.total:0;const C=2*Math.PI*40;
+  return `<svg class="ring" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="40" fill="none" stroke="var(--soft)" stroke-width="10"/>${e.total?`<circle cx="48" cy="48" r="40" fill="none" stroke="${pct>.8?'var(--pink)':'var(--violet)'}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C*pct} ${C}" transform="rotate(-90 48 48)"/>`:''}<text x="48" y="${e.total?46:53}" text-anchor="middle" font-family="var(--display)" font-weight="800" font-size="${e.total?18:16}" fill="var(--ink)">${e.total?(e.total-e.used).toFixed(1):'∞'}</text>${e.total?`<text x="48" y="62" text-anchor="middle" font-size="10" fill="var(--muted)">GB left</text>`:''}</svg>`}
+function esimLabel(e){return e.total?`${e.total} GB, ${e.period} ${t('days').toLowerCase()}`:`${t('unl')}, ${e.period} ${t('days').toLowerCase()}`}
+function vEsims(){
+  return wrapSite(`<div class="h2row" style="margin-top:28px"><h1 style="font-size:36px">${t('esims')}</h1><button class="btn primary" data-go="#/site">+ ${t('buy')}</button></div>
+  <div class="esims">${S.esims.map(e=>{const d=D(e.c);return `<article class="card esim">${ring(e)}<div>
+    <h3 style="font-size:19px">${d.f} ${d.n}</h3><div class="muted" style="font-size:14px">${esimLabel(e)}</div>
+    <div style="margin-top:6px">${e.status==='Active'?`<span class="tag ok">● ${t('active')}</span> <span class="muted" style="font-size:13px">${e.daysLeft} ${t('left')}${e.total?`, ${e.used} GB ${t('used')}`:''}</span>`:`<span class="tag warn">${t('notinst')}</span>`}</div>
+    <div class="acts">${e.status==='Active'?`<button class="btn small primary" data-topup="${e.id}">${t('topupb')}</button>`:''}<button class="btn small" data-qr="${e.id}">${t('showqr')}</button></div>
+  </div></article>`}).join('')}</div>`,'esims')}
+
+/* ============ ADMIN ============ */
+const NAV=[['dash','Dashboard','home'],['orders','Orders','orders'],['plans','Plans and prices','tag'],['blog','Blog','pen'],['customers','Customers','users'],['security','Security','shield']];
+function adminShell(page,inner){
+  return `<div class="admin"><nav class="side" aria-label="Admin">
+    <div class="wm"><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span>nubes<small>admin</small></div>
+    ${NAV.map(([k,l,i])=>`<button data-go="#/admin/${k}" ${k===page?'aria-current="page"':''}>${ico(i)}${l}${k==='orders'&&S.newOrders?`<span class="badge">${S.newOrders} new</span>`:''}</button>`).join('')}
+    <div class="foot">Signed in with two-step code.<br>Session ends after 30 min idle.</div>
+  </nav><div class="amain">
+    <div class="atop"><button class="kbtn" data-act="cmdk">${ico('search',16)}Search orders, pages, settings<kbd>⌘K</kbd></button><span class="grow"></span>
+      <button class="iconbtn" data-act="theme" aria-label="${S.theme==='dark'?'Light mode':'Dark mode'}">${ico(S.theme==='dark'?'sun':'moon',16)}</button>
+      <button class="avatar" data-act="signout" title="Sign out" aria-label="Sign out">NS</button></div>
+    <div class="apage">${inner}</div></div></div>`}
+
+function vLogin(step){
+  return `<div class="login"><div class="card">${step===2?`
+    <span class="logo" aria-hidden="true"><i></i><i></i><i></i></span><h2>Enter your code</h2><p class="muted">Open your authenticator app and type the 6-digit code for Nubes admin.</p>
+    <form id="otpf"><div class="otp">${[0,1,2,3,4,5].map(i=>`<input inputmode="numeric" maxlength="1" aria-label="Digit ${i+1}" data-otp="${i}">`).join('')}</div>
+    <div id="otp-err" class="err" hidden>Enter all 6 digits.</div>
+    <button class="btn primary" style="width:100%">Verify and sign in</button></form>
+    <button class="btn small" style="margin-top:10px" data-act="democode">Fill a demo code</button>`:`
+    <span class="logo" aria-hidden="true"><i></i><i></i><i></i></span><h2>Sign in to admin</h2><p class="muted">Only staff accounts. Every sign-in needs a second step.</p>
+    <form id="loginf" style="margin-top:16px"><div class="field"><label class="lbl" for="ae">Email</label><input class="input" id="ae" type="email" value="owner@nubessim.com" autocomplete="username"></div>
+    <div class="field"><label class="lbl" for="ap">Password</label><input class="input" id="ap" type="password" value="demo-password" autocomplete="current-password"></div>
+    <button class="btn primary" style="width:100%">Continue</button></form>
+    <p class="muted" style="font-size:12.5px;margin-top:12px">After 5 wrong tries the account locks for 15 minutes and you get an email.</p>`}
+  </div></div>`}
+
+function inPeriod(days){const from=Date.now()-days*864e5;return S.orders.filter(o=>o.t>=from)}
+function vDash(){
+  const p=S.period,cur=inPeriod(p),prevFrom=Date.now()-2*p*864e5,prev=S.orders.filter(o=>o.t>=prevFrom&&o.t<Date.now()-p*864e5);
+  const rev=a=>a.filter(o=>o.status==='Paid').reduce((s,o)=>s+o.amt,0);
+  const delta=(a,b)=>{if(!b)return'<span class="d up">new</span>';const v=Math.round((a-b)/b*100);return `<span class="d ${v>=0?'up':'down'}">${v>=0?'▲':'▼'} ${Math.abs(v)}% vs previous</span>`};
+  const visits=Math.round(cur.length*31.5+40);
+  const days=14,now=new Date();now.setHours(0,0,0,0);const per=[];
+  for(let i=days-1;i>=0;i--){const s=now.getTime()-i*864e5;per.push({d:new Date(s),v:S.orders.filter(o=>o.status==='Paid'&&o.t>=s&&o.t<s+864e5).reduce((x,o)=>x+o.amt,0)})}
+  const mx=Math.max(...per.map(x=>x.v),1),W=640,H=210,bw=W/days;
+  const chart=`<svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Revenue per day, last 14 days">${per.map((x,i)=>{const h=(x.v/mx)*(H-34);return `<rect class="b ${i===days-1?'today':''}" x="${i*bw+5}" y="${H-20-h}" width="${bw-10}" height="${Math.max(h,1)}" rx="4"><title>${x.d.toLocaleDateString('en',{month:'short',day:'numeric'})}: ${usd(x.v)}</title></rect>${i%2===0||i===days-1?`<text x="${i*bw+bw/2}" y="${H-4}" text-anchor="middle">${i===days-1?'Today':x.d.toLocaleDateString('en',{day:'numeric',month:'short'})}</text>`:''}`}).join('')}</svg>`;
+  const byC={};cur.filter(o=>o.status==='Paid').forEach(o=>byC[o.c]=(byC[o.c]||0)+o.amt);const top=Object.entries(byC).sort((a,b)=>b[1]-a[1]).slice(0,5);const tmax=top.length?top[0][1]:1;
+  const hiddenN=Object.values(S.hidden).filter(Boolean).length;const missing=S.posts.filter(x=>!x.desc).length;
+  return adminShell('dash',`<div class="ahead"><div><h2>Good morning</h2><p class="muted">Here is what needs you today.</p></div>
+    <div class="seg" role="group" aria-label="Period">${[[1,'Today'],[7,'7 days'],[30,'30 days']].map(([v,l])=>`<button data-period="${v}" aria-pressed="${S.period===v}">${l}</button>`).join('')}</div></div>
+  <div class="kpis">
+    <div class="kpi"><div class="l">Revenue</div><div class="v">${usd(rev(cur))}</div>${delta(rev(cur),rev(prev))}</div>
+    <div class="kpi"><div class="l">Orders</div><div class="v">${cur.filter(o=>o.status==='Paid').length}</div>${delta(cur.length,prev.length)}</div>
+    <div class="kpi"><div class="l">Visitors who bought</div><div class="v">${(cur.length/visits*100).toFixed(1)}%</div><span class="d muted">${visits.toLocaleString()} visitors</span></div>
+    <div class="kpi"><div class="l">Refunds</div><div class="v">${cur.filter(o=>o.status==='Refunded').length}</div><span class="d muted">${usd(cur.filter(o=>o.status==='Refunded').reduce((s,o)=>s+o.amt,0))} returned</span></div>
+  </div>
+  <div class="alerts">
+    ${hiddenN?`<div class="alert ok"><div><b>2 countries are hidden</b>Visitors won’t see empty plan lists. We check the supplier every 5 minutes.</div><div><button class="btn small" data-act="unhide">Show them again</button></div></div>`
+      :`<div class="alert bad"><div><b>Supplier not answering for 2 countries</b>Those pages show no plans. Checked 5 min ago.</div><div><button class="btn small" data-act="hide">Hide those countries</button></div></div>`}
+    ${missing?`<div class="alert"><div><b>${missing} blog post${missing>1?'s':''} missing a description</b>Google shows a random sentence instead.</div><div><button class="btn small" data-go="#/admin/blog">Fix in Blog</button></div></div>`:`<div class="alert ok"><div><b>Every blog post has a description</b>Search results show your own words.</div></div>`}
+    <div class="alert ok"><div><b>Site files unchanged</b>Last checked ${ago(S.fileCheck)}. Backup ran last night.</div><div><button class="btn small" data-go="#/admin/security">Open Security</button></div></div>
+  </div>
+  <div class="two"><div class="card"><div class="row"><h3 style="font-size:18px">Revenue, last 14 days</h3><span class="muted" style="font-size:13px">Hover a bar for the day</span></div>${chart}</div>
+    <div class="card"><h3 style="font-size:18px;margin-bottom:6px">Top destinations</h3><div class="bars">${top.map(([c,v])=>`<div class="row"><span>${D(c).f} ${D(c).n.split(',')[0]}</span><span class="track"><span class="fill" style="display:block;width:${v/tmax*100}%"></span></span><span style="text-align:end">${usd(v)}</span></div>`).join('')||'<p class="muted">No sales in this period yet.</p>'}</div></div></div>
+  <div class="card" style="padding:0"><div class="row" style="padding:14px 16px"><h3 style="font-size:18px">Latest orders</h3><button class="btn small" data-go="#/admin/orders">All orders</button></div>${orderTable(S.orders.slice(0,6))}</div>`)}
+
+function statusTag(s){return `<span class="tag ${s==='Paid'?'ok':s==='Refunded'?'warn':'bad'}">${s}</span>`}
+function orderTable(list){if(!list.length)return `<div class="empty">No orders match. Clear the search or pick another status.</div>`;
+  return `<div style="overflow:auto"><table class="t"><thead><tr><th>Order</th><th>Customer</th><th>Plan</th><th>Amount</th><th>Status</th><th>When</th></tr></thead><tbody>${list.map(o=>`<tr data-order="${o.id}" tabindex="0" class="${o.fresh?'new':''}"><td><b>${o.id}</b></td><td>${esc(o.name)}</td><td>${D(o.c).f} ${esc(o.plan)}</td><td>${usd(o.amt)}</td><td>${statusTag(o.status)}</td><td class="muted">${ago(o.t)}</td></tr>`).join('')}</tbody></table></div>`}
+function vOrders(){
+  const q=S.q.toLowerCase();const list=S.orders.filter(o=>(S.filter==='All'||o.status===S.filter)&&(!q||(o.id+o.name+o.email+D(o.c).n).toLowerCase().includes(q)));
+  return adminShell('orders',`<div class="ahead"><div><h2>Orders</h2><p class="muted">${S.orders.length} orders in the last 30 days. Click one for details, refunds and resending the eSIM.</p></div><button class="btn small" data-act="export">Export CSV</button></div>
+  <div class="filters"><input class="input" id="oq" type="search" placeholder="Search name, email, order or country" value="${esc(S.q)}" aria-label="Search orders">
+   <div class="seg" role="group" aria-label="Status">${['All','Paid','Refunded','Failed'].map(s=>`<button data-filter="${s}" aria-pressed="${S.filter===s}">${s}</button>`).join('')}</div><span class="muted" style="font-size:13px">${list.length} shown</span></div>
+  <div class="tablewrap" id="otable">${orderTable(list.slice(0,40))}</div>`)}
+function orderDrawer(id){const o=S.orders.find(x=>x.id===id);if(!o)return;const d=D(o.c);
+  openModal(`<div class="row"><h3 style="font-size:22px">${o.id}</h3><button class="btn small" data-x aria-label="Close">Close</button></div>
+   <div style="margin-top:6px">${statusTag(o.status)}</div>
+   <dl class="kv"><dt>Customer</dt><dd>${esc(o.name)}</dd><dt>Email</dt><dd>${esc(o.email)}</dd><dt>Plan</dt><dd>${d.f} ${d.n}, ${esc(o.plan)}</dd><dt>Paid</dt><dd>${usd(o.amt)}</dd><dt>eSIM (ICCID)</dt><dd>${o.iccid.slice(0,9)}•••• ${o.iccid.slice(-4)}</dd><dt>Supplier</dt><dd>Plan delivered in 4 s</dd></dl>
+   <h4 style="font:700 15px var(--text);margin-top:14px">Timeline</h4>
+   <ul class="tl"><li>Paid by card<small>${new Date(o.t).toLocaleString('en',{dateStyle:'medium',timeStyle:'short'})}</small></li><li>eSIM created at supplier<small>4 seconds later</small></li><li>QR code emailed<small>Opened by the customer</small></li>${o.status==='Refunded'?`<li class="r">Refunded ${usd(o.amt)}<small>${o.refundNote||'Customer could not connect'}</small></li>`:''}${o.status==='Failed'?`<li class="r">Payment declined by the bank<small>No eSIM was created</small></li>`:''}</ul>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn" data-resend="${o.id}">Resend eSIM email</button>${o.status==='Paid'?`<button class="btn danger" data-refund="${o.id}">Refund ${usd(o.amt)}</button>`:''}</div>`,{drawer:true})}
+
+function plansFor(c){const d=D(c);const rows=GBS.flatMap(g=>DAYS[g].map(x=>({key:c+g+'_'+x,label:`${g} GB, ${x} days`,cost:stdPrice(c,g,x)*.42})));
+  return rows.concat(UDAYS.slice(2).map(x=>({key:c+'u'+x,label:`Unlimited ${x} days`,cost:unlPrice(c,x)*.42})))}
+function vPlans(){const c=S.pc;const rows=plansFor(c);
+  return adminShell('plans',`<div class="ahead"><div><h2>Plans and prices</h2><p class="muted">Supplier cost plus your margin, rounded to the nearest .49 or .99. Changes go live when you publish.</p></div>
+   <div style="display:flex;gap:10px;align-items:center">${S.priceDirty?'<span class="dirty">Unpublished changes</span>':''}<button class="btn primary" data-act="publishprices" ${S.priceDirty?'':'disabled style="opacity:.5;cursor:default"'}>Publish prices</button></div></div>
+  <div class="pl"><div class="card" style="padding:10px"><input class="input" id="cq" placeholder="Find a country" aria-label="Find a country" style="margin-bottom:8px"><div class="clist" id="clist">${DEST.map(d=>`<button data-pc="${d.c}" aria-current="${d.c===c}"><span aria-hidden="true">${d.f}</span>${d.n}${S.hidden[d.c]?'<span class="tag warn off">Hidden</span>':''}</button>`).join('')}</div></div>
+   <div class="card"><div class="row" style="flex-wrap:wrap"><h3 style="font-size:20px">${D(c).f} ${D(c).n}</h3><label class="row" style="gap:10px;font-size:14px;font-weight:600">Show on website <button class="switch" role="switch" aria-checked="${!S.hidden[c]}" data-act="togglecountry" aria-label="Show ${D(c).n} on website"></button></label></div>
+    <div style="margin:16px 0 6px" class="row"><label class="lbl" for="margin" style="margin:0">Your margin</label><b id="mv">${S.margin}%</b></div>
+    <input type="range" id="margin" min="10" max="80" step="1" value="${S.margin}" aria-describedby="mhint"><p class="muted" id="mhint" style="font-size:13px">Applies to every country. A margin under 20% is shown in orange.</p>
+    <div style="overflow:auto;margin-top:12px"><table class="t" id="ptable"><thead><tr><th>Plan</th><th>Supplier cost</th><th>Price</th><th>You keep</th><th>On sale</th></tr></thead><tbody>${priceRows(rows)}</tbody></table></div>
+   </div></div>`)}
+function round99(v){const f=Math.floor(v);return v-f<=.49?f+.49:f+.99}
+function priceRows(rows){return rows.map(r=>{const p=round99(r.cost*(1+S.margin/100));const off=S.planOff[r.key];return `<tr style="cursor:default"><td>${r.label}</td><td class="muted">${usd(r.cost)}</td><td><b>${usd(p)}</b></td><td class="${S.margin<20?'':'up'}" style="${S.margin<20?'color:var(--warn)':''}">${usd(p-r.cost)}</td><td><button class="switch" role="switch" aria-checked="${!off}" data-plan="${r.key}" aria-label="${r.label} on sale"></button></td></tr>`}).join('')}
+
+function seo(p){const ch=[
+  [p.title.length>=30&&p.title.length<=60,`Title is ${p.title.length} characters (best 30 to 60)`],
+  [p.desc.length>=110&&p.desc.length<=160,p.desc.length?`Description is ${p.desc.length} characters (best 110 to 160)`:'Add a description (110 to 160 characters)'],
+  [p.kw&&p.title.toLowerCase().includes(p.kw.toLowerCase()),`Title includes “${p.kw||'your keyword'}”`],
+  [p.kw&&p.desc.toLowerCase().includes(p.kw.toLowerCase()),`Description includes “${p.kw||'your keyword'}”`],
+  [!!p.alt,p.alt?'Cover image has alt text':'Describe the cover image for screen readers and Google'],
+  [p.body.split(/\s+/).length>=60,`Article has ${p.body.split(/\s+/).filter(Boolean).length} words (60+ for a useful page)`]];
+  return {score:Math.round(ch.filter(c=>c[0]).length/ch.length*100),ch}}
+function vBlog(){const p=S.posts.find(x=>x.id===S.post);const s=seo(p);
+  return adminShell('blog',`<div class="ahead"><div><h2>Blog</h2><p class="muted">The score updates as you type, so posts go out ready for Google.</p></div><button class="btn" data-act="newpost">New post</button></div>
+  <div class="seg" role="group" aria-label="Posts" style="flex-wrap:wrap;border-radius:14px">${S.posts.map(x=>{const sc=seo(x).score;return `<button data-post="${x.id}" aria-pressed="${x.id===p.id}">${esc(x.title.slice(0,34))}${x.title.length>34?'…':''} <span class="tag ${sc>=80?'ok':sc>=50?'warn':'bad'}">${sc}</span></button>`}).join('')}</div>
+  <div class="ed"><div class="card">
+    <div class="field"><label class="lbl" for="pt">Title <span class="count" id="pt-c">${p.title.length}/60</span></label><input class="input" id="pt" data-pf="title" value="${esc(p.title)}"></div>
+    <div class="field"><label class="lbl" for="pd">Description for Google <span class="count" id="pd-c">${p.desc.length}/160</span></label><textarea class="input" id="pd" data-pf="desc" style="min-height:70px">${esc(p.desc)}</textarea></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div class="field"><label class="lbl" for="pk">Main keyword</label><input class="input" id="pk" data-pf="kw" value="${esc(p.kw)}"></div><div class="field"><label class="lbl" for="pa">Cover image alt text</label><input class="input" id="pa" data-pf="alt" value="${esc(p.alt)}"></div></div>
+    <div class="field"><label class="lbl" for="pb">Article</label><textarea class="input" id="pb" data-pf="body">${esc(p.body)}</textarea></div>
+    <div style="display:flex;gap:8px"><button class="btn primary" data-act="publishpost">${p.status==='Published'?'Update post':'Publish post'}</button><button class="btn" data-act="savedraft">Save draft</button></div>
+  </div><div class="card" id="seobox">${seoBox(p,s)}</div></div>`)}
+function seoBox(p,s){return `<div class="row"><h3 style="font-size:18px">Search score</h3><span class="score" style="color:${s.score>=80?'var(--ok)':s.score>=50?'var(--warn)':'var(--bad)'}">${s.score}</span></div>
+  <ul class="checks">${s.ch.map(c=>`<li class="${c[0]?'':'no'}">${esc(c[1])}</li>`).join('')}</ul>
+  <div class="serp" aria-label="Google preview"><div class="u">nubessim.com › ${esc(p.slug||'new-post')}</div><div class="ti">${esc(p.title||'Untitled post')}</div><div class="de">${esc(p.desc||p.body.slice(0,150))}</div></div>`}
+
+function vCustomers(){const m={};S.orders.forEach(o=>{const k=o.email;m[k]=m[k]||{name:o.name,email:o.email,c:o.c,n:0,sp:0,last:0};m[k].n++;if(o.status==='Paid')m[k].sp+=o.amt;m[k].last=Math.max(m[k].last,o.t)});
+  const list=Object.values(m).sort((a,b)=>b.sp-a.sp);
+  return adminShell('customers',`<div class="ahead"><div><h2>Customers</h2><p class="muted">${list.length} people bought in the last 30 days. ${list.filter(x=>x.n>1).length} came back for a second plan.</p></div></div>
+  <div class="tablewrap"><table class="t"><thead><tr><th>Name</th><th>Email</th><th>Last trip</th><th>Orders</th><th>Spent</th><th>Last order</th></tr></thead><tbody>${list.slice(0,30).map(x=>`<tr data-cust="${esc(x.email)}" tabindex="0"><td><b>${esc(x.name)}</b>${x.n>1?' <span class="tag info">Returning</span>':''}</td><td class="muted">${esc(x.email)}</td><td>${D(x.c).f} ${D(x.c).n.split(',')[0]}</td><td>${x.n}</td><td>${usd(x.sp)}</td><td class="muted">${ago(x.last)}</td></tr>`).join('')}</tbody></table></div>`)}
+
+function vSecurity(){
+  const blocked=[214,188,240,176,302,198,226];const mx=Math.max(...blocked);
+  return adminShell('security',`<div class="ahead"><div><h2>Security</h2><p class="muted">Who can get in, what was blocked, and whether any file changed.</p></div></div>
+  <div class="sec">
+   <div class="card"><div class="row"><h3>Two-step sign-in</h3><span class="tag ok">On for all staff</span></div><p class="muted" style="font-size:14px">Password plus a code from an authenticator app. Admin pages are also limited to your country and blocked for known bad networks.</p></div>
+   <div class="card"><div class="row"><h3>Site files</h3><span class="tag ok" id="fc-tag">Unchanged</span></div><p class="muted" style="font-size:14px" id="fc-txt">Every file matches last night’s backup. Last checked ${ago(S.fileCheck)}.</p><button class="btn small" style="margin-top:10px" data-act="filecheck">Check now</button></div>
+   <div class="card"><h3>Signed-in devices</h3>${S.sessions.map(s=>`<div class="sess"><div><b>${s.who}</b><div class="muted" style="font-size:13px">${s.where}, ${s.when}</div></div>${s.me?'<span class="tag info">This device</span>':`<button class="btn small danger" data-revoke="${s.id}">Sign out</button>`}</div>`).join('')}</div>
+   <div class="card"><div class="row"><h3>Blocked at the firewall</h3><b>${blocked.reduce((a,b)=>a+b,0).toLocaleString()} this week</b></div>
+     <svg viewBox="0 0 280 90" class="chart" style="height:110px" role="img" aria-label="Blocked attempts per day">${blocked.map((v,i)=>`<rect class="b" x="${i*40+6}" y="${80-v/mx*70}" width="28" height="${v/mx*70}" rx="4"><title>${v} attempts</title></rect>`).join('')}</svg>
+     <p class="muted" style="font-size:13px">Mostly scanners looking for old WordPress pages and password files.</p></div>
+   <div class="card" style="grid-column:1/-1;padding:0"><div class="row" style="padding:14px 16px"><h3>Activity log</h3><span class="muted" style="font-size:13px">Every change, who made it and when. Kept for a year.</span></div>
+     <div style="overflow:auto"><table class="t"><thead><tr><th>When</th><th>Who</th><th>What</th></tr></thead><tbody>${S.audit.slice(0,12).map(a=>`<tr style="cursor:default"><td class="muted">${ago(a.t)}</td><td>${a.who}</td><td>${esc(a.what)}</td></tr>`).join('')}</tbody></table></div></div>
+  </div>`)}
+
+/* ---------- router ---------- */
+function route(){
+  const h=location.hash||'#/site';const parts=h.slice(2).split('/');const area=parts[0]==='admin'?'admin':'site';
+  $('#tab-site').setAttribute('aria-pressed',area==='site');$('#tab-admin').setAttribute('aria-pressed',area==='admin');
+  $('#devseg').style.display=area==='site'?'':'none';
+  $('#frame').classList.toggle('phone',area==='site'&&S.dev==='phone');
+  let html,url;
+  if(area==='site'){
+    const p=parts[1];
+    if(p==='c'){html=vCountry(parts[2]);url=`nubessim.com/${D(S.pick.c).n.toLowerCase().split(',')[0].replace(/ /g,'-')}-esim`}
+    else if(p==='checkout'){html=vCheckout();url='nubessim.com/checkout'}
+    else if(p==='done'){html=vDone();url='nubessim.com/order/'+(S.lastOrder?S.lastOrder.id:'')}
+    else if(p==='esims'){html=vEsims();url='nubessim.com/my-esims'}
+    else{html=vHome();url='nubessim.com'}
+    if(S.lang!=='en')url=url.replace('nubessim.com','nubessim.com/'+S.lang);
+  }else{
+    const p=parts[1]||'dash';url='admin.nubessim.com/'+(p==='dash'?'':p);
+    if(!S.authed){html=vLogin(p==='2fa'?2:1);url='admin.nubessim.com/sign-in'}
+    else if(p==='orders'){S.newOrders=0;html=vOrders()}
+    else if(p==='plans')html=vPlans();
+    else if(p==='blog')html=vBlog();
+    else if(p==='customers')html=vCustomers();
+    else if(p==='security')html=vSecurity();
+    else html=vDash();
+  }
+  $('#screen').innerHTML=html;$('#url').textContent='🔒 '+url;
+  if(area==='site'&&parts[1]==='c')compat();
+  S.orders.forEach(o=>o.fresh=false);
+}
+addEventListener('hashchange',()=>{route();$('#frame').scrollIntoView({block:'start',behavior:'instant'});scrollTo(0,0)});
+function go(h){if(location.hash===h)route();else location.hash=h}
+
+/* ---------- theme / chrome ---------- */
+function setTheme(th){S.theme=th;document.documentElement.dataset.theme=th;$('#theme-btn').textContent=th==='dark'?'Light mode':'Dark mode';$('#theme-btn').setAttribute('aria-label',th==='dark'?'Switch to light mode':'Switch to dark mode');route()}
+$('#theme-btn').onclick=()=>setTheme(S.theme==='dark'?'light':'dark');
+$('#reset-btn').onclick=()=>{const th=S.theme;S=freshState();S.theme=th;toast('Demo reset');go('#/site')};
+$$('#devseg button').forEach(b=>b.onclick=()=>{S.dev=b.dataset.dev;$$('#devseg button').forEach(x=>x.setAttribute('aria-pressed',x===b));route()});
+
+/* ---------- website events ---------- */
+function compat(){const s=$('#phone');if(!s)return;const ok=s.value!=='iPhone X';const o=$('#compat-out');o.className=ok?'okt':'err';o.textContent=(ok?'✓ ':'✗ ')+t(ok?'ok':'no')}
+function refreshPass(){const el=$('#pass');if(el)el.outerHTML=passHTML()}
+let sugIdx=-1;
+function renderSugg(){const inp=$('#q');if(!inp)return;const v=inp.value.trim().toLowerCase();const box=$('#sugg');
+  const list=v?DEST.filter(d=>d.n.toLowerCase().includes(v)||d.c.toLowerCase().startsWith(v)||(v.startsWith('tok')&&d.c==='JPN')||((v.startsWith('par')||v.startsWith('rom'))&&d.c==='EUR')||(v.startsWith('bang')&&d.c==='THA')).slice(0,6):[];
+  if(!list.length){box.hidden=true;inp.setAttribute('aria-expanded','false');return}
+  sugIdx=Math.min(sugIdx,list.length-1);
+  box.innerHTML=list.map((d,i)=>`<button role="option" data-go="#/site/c/${d.c}" aria-selected="${i===sugIdx}" id="sg${i}"><span aria-hidden="true">${d.f}</span>${d.n}<span class="pr">${t('from')} ${money(fromPrice(d.c))}</span></button>`).join('');
+  box.hidden=false;inp.setAttribute('aria-expanded','true')}
+
+document.addEventListener('click',e=>{
+  const g=e.target.closest('[data-go]');if(g){e.preventDefault();go(g.dataset.go);return}
+  const a=e.target.closest('[data-act]');const act=a&&a.dataset.act;
+  if(act==='theme')return setTheme(S.theme==='dark'?'light':'dark');
+  if(act==='find'){const f=$('#sugg button');go(f?f.dataset.go:'#/site/c/JPN');return}
+  if(act==='buy'){go('#/site/checkout');return}
+  if(act==='promo'){const v=$('#pc').value.trim().toUpperCase();S.email=$('#em').value;if(v==='NUBES15'){S.promo=true;route()}else{S.promo=false;$('#pc-out').innerHTML=`<div class="err">${t('invalid')}</div>`}return}
+  if(act==='mailme'){toast('Sent to '+S.lastOrder.email);return}
+  const u=e.target.closest('[data-unl]');if(u){S.pick.unl=u.dataset.unl==='1';refreshPass();return}
+  const gb=e.target.closest('[data-gb]');if(gb){S.pick.gb=+gb.dataset.gb;S.pick.days=DAYS[S.pick.gb][0];refreshPass();return}
+  const dy=e.target.closest('[data-days]');if(dy){S.pick.days=+dy.dataset.days;refreshPass();return}
+  const ud=e.target.closest('[data-ud]');if(ud){S.pick.ud=+ud.dataset.ud;refreshPass();return}
+  const os=e.target.closest('[data-os]');if(os){$$('[data-os]').forEach(x=>x.setAttribute('aria-pressed',x===os));$('#howto').innerHTML=(os.dataset.os==='ios'?['i1','i2','i3','i4']:['a_1','a_2','a_3','a_4']).map(k=>`<li>${t(k)}</li>`).join('');return}
+  const tq=e.target.closest('[data-qr]');if(tq){const es=S.esims.find(x=>x.id===tq.dataset.qr);openModal(`<h3>${D(es.c).f} ${D(es.c).n}</h3><p class="muted">${esimLabel(es)}</p><div class="qr" style="margin:16px auto">${qrSVG(es.id+es.c)}</div><div class="acts"><button class="btn primary" data-x>Done</button></div>`);return}
+  const tu=e.target.closest('[data-topup]');if(tu){const es=S.esims.find(x=>x.id===tu.dataset.topup);openModal(`<h3>Top up ${D(es.c).n}</h3><p class="muted">Data is added straight away. Your days left stay the same.</p><div class="opts" style="margin-top:14px">${[1,3,5].map(g=>`<button class="opt" data-addgb="${g}" data-e="${es.id}">+${g} GB<br><small style="font-weight:600">${money(BASE[g]*D(es.c).k*.6)}</small></button>`).join('')}</div><div class="acts"><button class="btn" data-x>Cancel</button></div>`);return}
+  const ag=e.target.closest('[data-addgb]');if(ag){const es=S.esims.find(x=>x.id===ag.dataset.e);es.total+= +ag.dataset.addgb;closeOverlay();toast(`Added ${ag.dataset.addgb} GB. You now have ${(es.total-es.used).toFixed(1)} GB left.`);route();return}
+
+  /* admin */
+  if(act==='democode'){$$('[data-otp]').forEach((x,i)=>x.value='482913'[i]);$('[data-otp="5"]').focus();return}
+  if(act==='signout'){S.authed=false;audit('Signed out');go('#/admin');toast('Signed out');return}
+  if(act==='cmdk'){openK();return}
+  const per=e.target.closest('[data-period]');if(per){S.period=+per.dataset.period;route();return}
+  if(act==='hide'){S.hidden={HRV:true,SGP:true};audit('Hid 2 countries while the supplier is down');toast('2 countries hidden from the website');route();return}
+  if(act==='unhide'){S.hidden={};audit('Showed 2 countries again');toast('2 countries are back on the website');route();return}
+  const fl=e.target.closest('[data-filter]');if(fl){S.filter=fl.dataset.filter;route();return}
+  const orow=e.target.closest('[data-order]');if(orow){orderDrawer(orow.dataset.order);return}
+  const rs=e.target.closest('[data-resend]');if(rs){const o=S.orders.find(x=>x.id===rs.dataset.resend);audit('Resent eSIM email for '+o.id);toast('eSIM email resent to '+o.email);return}
+  const rf=e.target.closest('[data-refund]');if(rf){const o=S.orders.find(x=>x.id===rf.dataset.refund);openModal(`<h3>Refund ${usd(o.amt)} to ${esc(o.name)}?</h3><p class="muted">The money goes back to their card in 5 to 10 days and the eSIM stops working.</p><div class="field" style="margin-top:14px"><label class="lbl" for="rr">Reason (the customer sees this)</label><select class="input" id="rr"><option>Could not connect</option><option>Trip cancelled</option><option>Bought the wrong plan</option><option>Other</option></select></div><div class="acts"><button class="btn" data-x>Keep order</button><button class="btn primary" data-dorefund="${o.id}">Refund ${usd(o.amt)}</button></div>`);return}
+  const dr=e.target.closest('[data-dorefund]');if(dr){const o=S.orders.find(x=>x.id===dr.dataset.dorefund);o.status='Refunded';o.refundNote=$('#rr').value;audit(`Refunded ${o.id} (${usd(o.amt)}): ${o.refundNote}`);closeOverlay();toast(`Refunded ${usd(o.amt)} to ${o.name}`);route();return}
+  if(act==='export'){toast(`Exported ${S.orders.length} orders to orders.csv`);return}
+  const pc=e.target.closest('[data-pc]');if(pc){S.pc=pc.dataset.pc;route();return}
+  if(act==='togglecountry'){S.hidden[S.pc]=!S.hidden[S.pc];S.priceDirty=true;route();return}
+  const pt=e.target.closest('[data-plan]');if(pt){S.planOff[pt.dataset.plan]=!S.planOff[pt.dataset.plan];pt.setAttribute('aria-checked',!S.planOff[pt.dataset.plan]);S.priceDirty=true;route();return}
+  if(act==='publishprices'){if(!S.priceDirty)return;S.priceDirty=false;audit(`Published prices (margin ${S.margin}%)`);toast('Prices published. The website shows them now.');route();return}
+  const ps=e.target.closest('[data-post]');if(ps){S.post=+ps.dataset.post;route();return}
+  if(act==='newpost'){const id=Date.now();S.posts.push({id,title:'',desc:'',slug:'',kw:'',alt:'',body:'',status:'Draft'});S.post=id;route();$('#pt').focus();return}
+  if(act==='publishpost'){const p=S.posts.find(x=>x.id===S.post);const was=p.status;p.status='Published';audit(`${was==='Published'?'Updated':'Published'} blog post “${p.title||'Untitled'}”`);toast(was==='Published'?'Post updated':'Post published');route();return}
+  if(act==='savedraft'){toast('Draft saved');return}
+  if(act==='filecheck'){a.disabled=true;a.innerHTML='<span class="spin"></span> Checking 1,284 files';setTimeout(()=>{S.fileCheck=Date.now();audit('Ran file check: no changes');route();toast('All 1,284 files match the backup')},1400);return}
+  const rv=e.target.closest('[data-revoke]');if(rv){const s=S.sessions.find(x=>x.id===+rv.dataset.revoke);S.sessions=S.sessions.filter(x=>x!==s);audit('Signed out '+s.who+' remotely');toast(s.who+' signed out');route();return}
+  const cu=e.target.closest('[data-cust]');if(cu){S.q=cu.dataset.cust;S.filter='All';go('#/admin/orders');return}
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&e.target.matches('[data-order]'))orderDrawer(e.target.dataset.order);
+  if(e.key==='Enter'&&e.target.matches('[data-cust]')){S.q=e.target.dataset.cust;go('#/admin/orders')}
+  if(e.target.id==='q'){const items=$$('#sugg button');if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(!items.length)return;sugIdx=(sugIdx+(e.key==='ArrowDown'?1:-1)+items.length)%items.length;renderSugg();e.target.setAttribute('aria-activedescendant','sg'+sugIdx)}
+    if(e.key==='Enter'){e.preventDefault();const b=items[Math.max(sugIdx,0)];go(b?b.dataset.go:'#/site/c/JPN')}}
+  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'&&location.hash.startsWith('#/admin')&&S.authed){e.preventDefault();openK()}
+});
+document.addEventListener('input',e=>{
+  const el=e.target;
+  if(el.id==='q'){sugIdx=-1;renderSugg()}
+  if(el.id==='oq'){S.q=el.value;const q=S.q.toLowerCase();const list=S.orders.filter(o=>(S.filter==='All'||o.status===S.filter)&&(!q||(o.id+o.name+o.email+D(o.c).n).toLowerCase().includes(q)));$('#otable').innerHTML=orderTable(list.slice(0,40))}
+  if(el.id==='margin'){S.margin=+el.value;S.priceDirty=true;$('#mv').textContent=S.margin+'%';$('#ptable tbody').innerHTML=priceRows(plansFor(S.pc));const pb=$('[data-act="publishprices"]');pb.disabled=false;pb.style.cssText='';if(!$('.dirty'))pb.insertAdjacentHTML('beforebegin','<span class="dirty">Unpublished changes</span>')}
+  if(el.id==='cq'){const v=el.value.toLowerCase();$$('#clist button').forEach(b=>b.hidden=!b.textContent.toLowerCase().includes(v))}
+  if(el.dataset.pf){const p=S.posts.find(x=>x.id===S.post);p[el.dataset.pf]=el.value;if(el.dataset.pf==='title'){p.slug=el.value.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,50);$('#pt-c').textContent=el.value.length+'/60'}if(el.dataset.pf==='desc')$('#pd-c').textContent=el.value.length+'/160';$('#seobox').innerHTML=seoBox(p,seo(p))}
+  if(el.dataset.otp!==undefined){el.value=el.value.replace(/\D/g,'').slice(-1);if(el.value){const n=$(`[data-otp="${+el.dataset.otp+1}"]`);if(n)n.focus()}}
+  if(el.id==='em')S.email=el.value;
+});
+document.addEventListener('change',e=>{
+  const el=e.target;
+  if(el.id==='lang'){S.lang=el.value;route()}
+  if(el.id==='cur'){S.cur=el.value;route()}
+  if(el.id==='phone')compat();
+  if(el.name==='pm'){S.pay=el.value;$('#cardf').hidden=S.pay!=='card'}
+});
+document.addEventListener('submit',e=>{
+  e.preventDefault();const f=e.target;
+  if(f.id==='coform'){const em=$('#em').value.trim();if(!/^\S+@\S+\.\S+$/.test(em)){$('#em-err').hidden=false;$('#em').setAttribute('aria-invalid','true');$('#em').focus();return}
+    S.email=em;const b=$('#paybtn');b.disabled=true;b.innerHTML=`<span class="spin"></span> ${t('paying')}`;
+    setTimeout(()=>{const pl=currentPlan();const amt=pl.sale*(S.promo?.85:1);const o={id:'NB-'+(48211+S.orders.filter(x=>x.mine).length),t:Date.now(),name:em.split('@')[0].replace(/[._]/g,' ').replace(/\b\w/g,c=>c.toUpperCase()),email:em,c:pl.c,plan:pl.adminLabel,amt,status:'Paid',iccid:'8988 2280 '+String(Date.now()).slice(-8)+' '+String(Math.floor(Math.random()*1e4)).padStart(4,'0'),fresh:true,mine:true};
+      S.orders.unshift(o);S.newOrders++;S.lastOrder=o;S.esims.unshift({id:o.id,c:pl.c,period:pl.days,used:0,total:pl.gb,daysLeft:pl.days,status:'Not installed'});S.promo=null;
+      go('#/site/done');setTimeout(()=>toast('Admin: new order '+o.id+' ('+usd(amt)+'). Open Admin to see it.'),900)},1300);return}
+  if(f.id==='loginf'){go('#/admin/2fa');return}
+  if(f.id==='otpf'){const code=$$('[data-otp]').map(x=>x.value).join('');if(code.length<6){$('#otp-err').hidden=false;return}S.authed=true;audit('Signed in with two-step code');go('#/admin/dash');toast('Signed in');return}
+});
+
+/* ---------- command palette ---------- */
+const CMDS=()=>[...NAV.map(([k,l])=>({l:'Go to '+l,s:'Page',go:'#/admin/'+k})),
+  {l:'Refunded orders',s:'Orders',run:()=>{S.filter='Refunded';S.q='';go('#/admin/orders')}},
+  {l:'Write a blog post',s:'Blog',run:()=>{go('#/admin/blog');setTimeout(()=>$('[data-act="newpost"]').click(),30)}},
+  {l:'Change margin',s:'Prices',go:'#/admin/plans'},
+  {l:'Check site files now',s:'Security',run:()=>{go('#/admin/security');setTimeout(()=>$('[data-act="filecheck"]').click(),30)}},
+  {l:S.theme==='dark'?'Light mode':'Dark mode',s:'Display',run:()=>setTheme(S.theme==='dark'?'light':'dark')},
+  ...S.orders.slice(0,40).map(o=>({l:o.id+'  '+o.name,s:usd(o.amt),run:()=>{go('#/admin/orders');setTimeout(()=>orderDrawer(o.id),30)}}))];
+let kIdx=0;
+function openK(){openModal(`<input class="input" id="kin" placeholder="Type a page, order number or name" aria-label="Search" role="combobox" aria-controls="klist" aria-expanded="true"><ul class="cmdk-list" id="klist" role="listbox"></ul><p class="muted" style="font-size:12.5px;margin-top:8px">↑ ↓ to move, Enter to open, Esc to close</p>`);kIdx=0;renderK()}
+function renderK(){const v=($('#kin')||{}).value?.toLowerCase()||'';const L=CMDS().filter(c=>c.l.toLowerCase().includes(v)).slice(0,8);kIdx=Math.min(kIdx,Math.max(L.length-1,0));
+  $('#klist').innerHTML=L.length?L.map((c,i)=>`<li><button role="option" aria-selected="${i===kIdx}" data-k="${i}">${esc(c.l)}<small>${esc(c.s)}</small></button></li>`).join(''):'<li class="empty">Nothing found. Try an order number like NB-48205.</li>';
+  $('#klist').onclick=e=>{const b=e.target.closest('[data-k]');if(b)runK(L[+b.dataset.k])};
+  $('#kin').onkeydown=e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();kIdx=(kIdx+(e.key==='ArrowDown'?1:-1)+L.length)%Math.max(L.length,1);renderK()}if(e.key==='Enter'&&L[kIdx])runK(L[kIdx])};
+  $('#kin').oninput=()=>{kIdx=0;renderK()}}
+function runK(c){closeOverlay();if(c.go)go(c.go);else c.run()}
+
+/* ---------- a live order now and then, so the dashboard feels real ---------- */
+setInterval(()=>{if(!S.authed||!location.hash.startsWith('#/admin')||$('#overlay').innerHTML)return;
+  const d=pick(DEST.slice(0,10)),gb=pick([1,3,5,10]),days=DAYS[gb][0];const fn=pick(FIRST),ln=pick(LAST);
+  const o={id:'NB-'+(48300+S.orders.length),t:Date.now(),name:fn+' '+ln,email:(fn+'.'+ln).toLowerCase()+'@example.com',c:d.c,plan:`${gb} GB, ${days} days`,amt:stdPrice(d.c,gb,days)*.75,status:'Paid',iccid:'8988 2280 '+String(Math.floor(Math.random()*1e8)).padStart(8,'0')+' 0001',fresh:true};
+  S.orders.unshift(o);const page=(location.hash.split('/')[2]||'dash');if(page!=='orders')S.newOrders++;toast(`New order ${o.id}: ${d.f} ${d.n.split(',')[0]}, ${usd(o.amt)}`);
+  if(page==='dash'||page==='orders'){if(!document.activeElement||!document.activeElement.matches('input,textarea'))route()}},22000);
+
+if(matchMedia('(prefers-color-scheme: dark)').matches){S.theme='dark';document.documentElement.dataset.theme='dark';$('#theme-btn').textContent='Light mode'}
+route();
+</script>
+</body>
+</html>
