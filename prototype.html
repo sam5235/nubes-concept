@@ -204,6 +204,9 @@ details.faq p{color:var(--muted);margin-top:8px;font-size:14.5px}
 .esim .acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .s-foot{border-top:1px solid var(--line);padding:18px 26px;font-size:13px;color:var(--muted);display:flex;gap:18px;flex-wrap:wrap}
 
+
+/* centred content column on wide screens; lines and backgrounds stay full width */
+.site .s-nav,.site .s-body,.site .s-foot{padding-inline:max(26px,calc((100% - 1200px)/2))}
 @container (max-width:760px){
   .s-nav{padding:12px 16px;gap:12px}
   .s-nav .links{display:none}
@@ -340,6 +343,29 @@ textarea.input{min-height:160px;resize:vertical;line-height:1.5}
   .stage{padding:12px 8px 40px}
   .frame.phone{border-width:6px;border-radius:28px}
 }
+
+/* ---------- embed mode (inside the pitch deck): looks like the real site, controls live in a floating helper ---------- */
+html.embed .pbar,html.embed .fbar,html.embed .stage>.hint{display:none}
+html.embed .stage{max-width:none;padding:0}
+html.embed .frame{border:0;border-radius:0;box-shadow:none;background:var(--surface)}
+html.embed .frame.phone{border:10px solid #0e0c26;border-radius:40px;margin:16px auto;max-width:400px}
+html.embed body{background:var(--surface)}
+html.embed body:has(.frame.phone){background:var(--sky)}
+.helper{position:fixed;right:18px;bottom:18px;z-index:120;display:none;flex-direction:column;align-items:flex-end;gap:10px}
+html.embed .helper{display:flex}
+.helper-btn{display:flex;align-items:center;gap:9px;border:0;background:var(--ink);color:var(--surface);border-radius:999px;padding:11px 16px 11px 12px;font-weight:700;font-size:14px;box-shadow:0 10px 30px -8px rgba(16,14,42,.55)}
+.helper-btn .logo i:nth-child(3){background:#C68BD6}
+.helper-panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:8px;width:250px;display:none}
+.helper.open .helper-panel{display:block;animation:tin .2s ease}
+.helper-panel button{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;border:0;background:none;padding:10px 12px;border-radius:10px;font-weight:600;font-size:14px;text-align:start;color:var(--ink)}
+.helper-panel button:hover{background:var(--soft)}
+.helper-panel button[hidden]{display:none}
+.helper-panel small{color:var(--muted);font-weight:500;font-size:12px}
+.helper-panel hr{border:0;border-top:1px solid var(--line);margin:6px 4px}
+.helper-tip{background:var(--ink);color:var(--surface);border-radius:12px;padding:10px 12px;font-size:13px;max-width:240px;box-shadow:var(--shadow);position:relative}
+.helper-tip[hidden]{display:none}
+.helper-tip::after{content:"";position:absolute;right:26px;bottom:-6px;width:12px;height:12px;background:var(--ink);transform:rotate(45deg)}
+html.embed #toasts{bottom:84px}
 </style>
 </head>
 <body>
@@ -367,6 +393,19 @@ textarea.input{min-height:160px;resize:vertical;line-height:1.5}
   <p class="hint" style="text-align:center;margin-top:14px">Sample data only. Nothing here is connected to the real site, and payments are simulated.</p>
 </main>
 <div id="toasts" role="status" aria-live="polite"></div>
+<div class="helper" id="helper">
+  <div class="helper-tip" id="helper-tip">Buy an eSIM here, then open the admin from this button to see your order arrive.</div>
+  <div class="helper-panel" id="helper-panel" role="menu" aria-label="Demo controls">
+    <button role="menuitem" data-h="area"><span id="h-area">Open the admin</span><small id="h-area-s">for your team</small></button>
+    <button role="menuitem" data-h="phone" id="h-phone-row"><span id="h-phone">Phone view</span><small>website only</small></button>
+    <button role="menuitem" data-h="theme"><span id="h-theme">Dark mode</span></button>
+    <button role="menuitem" data-h="reset"><span>Start the demo again</span></button>
+    <hr>
+    <button role="menuitem" data-h="back"><span>Back to the slides</span></button>
+  </div>
+  <button class="helper-btn" id="helper-btn" aria-expanded="false" aria-controls="helper-panel"><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span>Demo</button>
+</div>
+
 <div id="overlay"></div>
 
 <script>
@@ -861,7 +900,28 @@ setInterval(()=>{if(!S.authed||!location.hash.startsWith('#/admin')||$('#overlay
   S.orders.unshift(o);const page=(location.hash.split('/')[2]||'dash');if(page!=='orders')S.newOrders++;toast(`New order ${o.id}: ${d.f} ${d.n.split(',')[0]}, ${usd(o.amt)}`);
   if(page==='dash'||page==='orders'){if(!document.activeElement||!document.activeElement.matches('input,textarea'))route()}},22000);
 
+if(new URLSearchParams(location.search).has('signedin'))S.authed=true;
 if(matchMedia('(prefers-color-scheme: dark)').matches){S.theme='dark';document.documentElement.dataset.theme='dark';$('#theme-btn').textContent='Light mode'}
+/* ---------- embed mode helper ---------- */
+const EMBED=new URLSearchParams(location.search).has('embed');
+if(EMBED){document.documentElement.classList.add('embed');
+  const hb=$('#helper-btn'),hp=$('#helper');
+  const setOpen=o=>{hp.classList.toggle('open',o);hb.setAttribute('aria-expanded',o)};
+  const syncHelper=()=>{const admin=location.hash.startsWith('#/admin');$('#h-area').textContent=admin?'Back to the website':'Open the admin';$('#h-area-s').textContent=admin?'what travellers see':'for your team';
+    $('#h-phone-row').hidden=admin;$('#h-phone').textContent=S.dev==='phone'?'Desktop view':'Phone view';$('#h-theme').textContent=S.theme==='dark'?'Light mode':'Dark mode'};
+  hb.onclick=()=>{setOpen(!hp.classList.contains('open'));$('#helper-tip').hidden=true;syncHelper()};
+  addEventListener('hashchange',syncHelper);
+  document.addEventListener('click',e=>{if(!e.target.closest('#helper'))setOpen(false)});
+  $('#helper-panel').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b)return;const h=b.dataset.h;setOpen(false);
+    if(h==='area'){go(location.hash.startsWith('#/admin')?'#/site':'#/admin')}
+    if(h==='phone'){S.dev=S.dev==='phone'?'desk':'phone';$$('#devseg button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.dev===S.dev));route()}
+    if(h==='theme'){setTheme(S.theme==='dark'?'light':'dark')}
+    if(h==='reset'){$('#reset-btn').click()}
+    if(h==='back'){const bk=new URLSearchParams(location.search).get('back');if(window.parent!==window){window.parent.postMessage({nubesDemo:'back'},'*')}else{location.href=(bk&&/^[\w.-]+\.html$/.test(bk)?bk:'index.html')+'#9'}}
+    syncHelper()});
+  setTimeout(()=>{const tip=$('#helper-tip');if(tip)tip.hidden=true},9000);
+}
+
 route();
 </script>
 </body>
